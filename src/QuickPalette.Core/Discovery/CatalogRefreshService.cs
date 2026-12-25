@@ -55,6 +55,7 @@ public sealed class CatalogRefreshService
             [
                 new ProjectScanner(),
                 new ScriptScanner(),
+                new FileScanner(),
                 new StartMenuScanner(),
                 new PackagedAppScanner(),
             ],

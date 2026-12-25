@@ -70,7 +70,7 @@ public partial class App : System.Windows.Application
 
         _catalogStore = new CatalogStore();
         var catalogLoad = _catalogStore.Load();
-        _catalog = catalogLoad.Catalog;
+        _catalog = BuiltinCatalog.EnsureDefaults(catalogLoad.Catalog);
         AddWarning(warnings, catalogLoad.Warning);
 
         _settingsStore = new SettingsStore();

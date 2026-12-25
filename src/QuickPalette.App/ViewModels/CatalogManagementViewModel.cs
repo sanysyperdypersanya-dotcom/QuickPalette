@@ -41,6 +41,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
         new(ItemKind.Project, "Проєкт"),
         new(ItemKind.Folder, "Папка"),
         new(ItemKind.Script, "Скрипт"),
+        new(ItemKind.File, "Файл"),
     ];
 
     public IReadOnlyList<OptionItem<ProjectOpenerKind>> OpenerOptions { get; } =

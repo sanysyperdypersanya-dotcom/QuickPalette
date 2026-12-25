@@ -457,7 +457,7 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <TextBlock Text="Ціль (шлях, .exe, .lnk, AppUserModelID або shell:…) *"
+                                    <TextBlock Text="Ціль (шлях до файлу, папки, .exe, .lnk, AppUserModelID або shell:…) *"
                                                Style="{StaticResource FieldLabel}" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -530,7 +530,7 @@
                             <TextBlock Text="Автоматичне виявлення" Style="{StaticResource SectionTitle}" />
                             <CheckBox Content="Сканувати меню «Пуск» і застосунки Microsoft Store (packaged apps)"
                                       IsChecked="{Binding Settings.ScanStartMenu, Mode=TwoWay}" />
-                            <TextBlock Text="Сканери шукають проєкти й скрипти в доданих теках, а також застосунки в меню «Пуск» і shell:AppsFolder. Ручні елементи та перемикачі «вимкнено» зберігаються під час пересканування."
+                            <TextBlock Text="Сканери шукають проєкти й скрипти в доданих теках, зображення й документи (.png, .jpg, .docx, .xlsx, .pdf, .txt тощо) — у «Документах», «Робочому столі», «Завантаженнях», «Зображеннях» і доданих теках, а також застосунки в меню «Пуск» і shell:AppsFolder. Ручні елементи та перемикачі «вимкнено» зберігаються під час пересканування."
                                        Style="{StaticResource HintText}" Margin="0,6,0,0" />
                         </StackPanel>
 

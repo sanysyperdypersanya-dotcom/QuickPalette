@@ -6,6 +6,7 @@ public enum ItemKind
     Project,
     Folder,
     Script,
+    File,
 }
 
 public enum ProjectOpenerKind

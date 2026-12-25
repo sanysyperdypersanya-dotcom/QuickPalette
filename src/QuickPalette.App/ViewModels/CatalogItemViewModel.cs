@@ -42,6 +42,7 @@ public sealed class CatalogItemViewModel : ObservableObject
         ItemKind.Project => "Проєкт",
         ItemKind.Folder => "Папка",
         ItemKind.Script => "Скрипт",
+        ItemKind.File => "Файл",
         _ => kind.ToString(),
     };
 }

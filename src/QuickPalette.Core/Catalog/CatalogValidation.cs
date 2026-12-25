@@ -85,6 +85,11 @@ public static class CatalogValidation
                         ? null
                         : "Файл скрипту не знайдено.";
 
+                case ItemKind.File:
+                    return Path.IsPathFullyQualified(value) && File.Exists(value)
+                        ? null
+                        : "Файл не знайдено.";
+
                 default:
                     return "Невідомий тип елемента.";
             }

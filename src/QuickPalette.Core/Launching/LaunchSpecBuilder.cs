@@ -19,6 +19,7 @@ public static class LaunchSpecBuilder
             ItemKind.Folder => BuildFolder(item),
             ItemKind.Project => BuildProject(item),
             ItemKind.Script => ScriptCommandBuilder.Build(item.Target, item.Arguments, item.RunInConsole),
+            ItemKind.File => BuildFile(item),
             _ => throw new LaunchException("Невідомий тип елемента каталогу."),
         };
     }
@@ -102,6 +103,17 @@ public static class LaunchSpecBuilder
             CommandLine.Quote(target),
             target,
             UseShellExecute: true);
+    }
+
+    private static LaunchSpec BuildFile(CatalogItem item)
+    {
+        var target = item.Target.Trim();
+        if (target.Length == 0)
+        {
+            throw new LaunchException("Не вказано шлях до файлу.");
+        }
+
+        return new LaunchSpec(target, string.Empty, WorkingDirectory: null, UseShellExecute: true);
     }
 
     private static LaunchSpec BuildProject(CatalogItem item)

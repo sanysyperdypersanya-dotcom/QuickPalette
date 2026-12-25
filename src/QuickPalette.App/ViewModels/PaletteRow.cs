@@ -63,6 +63,7 @@ public sealed class PaletteRow
         ItemKind.Project => "проєкт",
         ItemKind.Folder => "папка",
         ItemKind.Script => "скрипт",
+        ItemKind.File => "файл",
         _ => string.Empty,
     };
 
@@ -72,6 +73,7 @@ public sealed class PaletteRow
         ItemKind.Project => "\uE8B7",
         ItemKind.Folder => "\uE8B7",
         ItemKind.Script => "\uE756",
+        ItemKind.File => "\uE7C3",
         _ => "\uE8B7",
     };
 }

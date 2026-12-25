@@ -7,6 +7,7 @@ public static class CatalogSources
     public const string Script = "scan:script";
     public const string StartMenu = "scan:startmenu";
     public const string Packaged = "scan:packaged";
+    public const string File = "scan:file";
     public const string Manual = "manual";
 
     public static bool IsDiscovered(string? source) =>

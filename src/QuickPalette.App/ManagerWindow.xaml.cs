@@ -43,17 +43,24 @@ public partial class ManagerWindow : Window
                 break;
             }
 
+            case Core.Catalog.ItemKind.File:
             case Core.Catalog.ItemKind.Script:
             {
                 var dialog = new Microsoft.Win32.OpenFileDialog
                 {
-                    Title = "Виберіть скрипт",
-                    Filter = "Скрипти|*.ps1;*.cmd;*.bat;*.py;*.js|Усі файли|*.*",
+                    Title = catalog.Kind == Core.Catalog.ItemKind.File ? "Виберіть файл" : "Виберіть скрипт",
+                    Filter = catalog.Kind == Core.Catalog.ItemKind.File
+                        ? "Зображення та документи|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.doc;*.docx;*.xls;*.xlsx;*.ppt;*.pptx;*.pdf;*.txt;*.rtf;*.csv;*.md;*.one|Усі файли|*.*"
+                        : "Скрипти|*.ps1;*.cmd;*.bat;*.py;*.js|Усі файли|*.*",
                     CheckFileExists = true,
                 };
                 if (dialog.ShowDialog(this) == true)
                 {
                     catalog.Target = dialog.FileName;
+                    if (string.IsNullOrWhiteSpace(catalog.Name))
+                    {
+                        catalog.Name = System.IO.Path.GetFileNameWithoutExtension(dialog.FileName);
+                    }
                 }
 
                 break;

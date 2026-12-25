@@ -123,6 +123,9 @@ public sealed class LaunchService : ILauncher
             case ItemKind.Script:
                 return File.Exists(target) ? null : $"Скрипт не знайдено: {target}";
 
+            case ItemKind.File:
+                return File.Exists(target) ? null : $"Файл не знайдено: {target}";
+
             case ItemKind.App:
                 if (Path.IsPathRooted(target) && !File.Exists(target) && !Directory.Exists(target))
                 {
