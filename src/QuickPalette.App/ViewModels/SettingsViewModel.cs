@@ -43,6 +43,10 @@ public sealed class SettingsViewModel : ObservableObject
         new(ThemeMode.System, "Системна"),
         new(ThemeMode.Light, "Світла"),
         new(ThemeMode.Dark, "Темна"),
+        new(ThemeMode.Aqua, "Аква — синьо-блакитна"),
+        new(ThemeMode.Sunset, "Захід сонця — фіолетово-рожева"),
+        new(ThemeMode.Forest, "Ліс — смарагдова"),
+        new(ThemeMode.Rose, "Троянда — рожева"),
     ];
 
     public IReadOnlyList<OptionItem<string>> WebProviderOptions { get; } =

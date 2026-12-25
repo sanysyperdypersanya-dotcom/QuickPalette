@@ -8,8 +8,13 @@ namespace QuickPalette.App;
 /// <summary>Swaps the merged theme dictionary on the running WPF application.</summary>
 public sealed class ThemeService
 {
-    private const string LightDictionary = "Resources/Themes/Light.xaml";
-    private const string DarkDictionary = "Resources/Themes/Dark.xaml";
+    public const string LightDictionary = "Resources/Themes/Light.xaml";
+    public const string DarkDictionary = "Resources/Themes/Dark.xaml";
+    public const string AquaDictionary = "Resources/Themes/Aqua.xaml";
+    public const string SunsetDictionary = "Resources/Themes/Sunset.xaml";
+    public const string ForestDictionary = "Resources/Themes/Forest.xaml";
+    public const string RoseDictionary = "Resources/Themes/Rose.xaml";
+
     private readonly System.Windows.Application _application;
     private System.Windows.ResourceDictionary? _current;
 
@@ -22,8 +27,8 @@ public sealed class ThemeService
 
     public void Apply(AppThemeMode mode)
     {
-        var light = IsLight(mode, SystemPrefersLight);
-        var source = new Uri(light ? LightDictionary : DarkDictionary, UriKind.Relative);
+        var path = GetDictionaryPath(mode, SystemPrefersLight);
+        var source = new Uri(path, UriKind.Relative);
         var dictionary = new System.Windows.ResourceDictionary { Source = source };
 
         if (_current is not null)
@@ -33,7 +38,23 @@ public sealed class ThemeService
 
         _application.Resources.MergedDictionaries.Add(dictionary);
         _current = dictionary;
-        CurrentIsLight = light;
+        CurrentIsLight = string.Equals(path, LightDictionary, StringComparison.Ordinal);
+    }
+
+    /// <summary>Maps a theme mode to its resource dictionary; System picks Light or Dark from Windows.</summary>
+    public static string GetDictionaryPath(AppThemeMode mode, Func<bool> systemIsLight)
+    {
+        ArgumentNullException.ThrowIfNull(systemIsLight);
+        return mode switch
+        {
+            AppThemeMode.Light => LightDictionary,
+            AppThemeMode.Dark => DarkDictionary,
+            AppThemeMode.Aqua => AquaDictionary,
+            AppThemeMode.Sunset => SunsetDictionary,
+            AppThemeMode.Forest => ForestDictionary,
+            AppThemeMode.Rose => RoseDictionary,
+            _ => systemIsLight() ? LightDictionary : DarkDictionary,
+        };
     }
 
     public static bool IsLight(AppThemeMode mode, Func<bool> systemIsLight)
@@ -42,7 +63,7 @@ public sealed class ThemeService
         return mode switch
         {
             AppThemeMode.Light => true,
-            AppThemeMode.Dark => false,
+            AppThemeMode.Dark or AppThemeMode.Aqua or AppThemeMode.Sunset or AppThemeMode.Forest or AppThemeMode.Rose => false,
             _ => systemIsLight(),
         };
     }

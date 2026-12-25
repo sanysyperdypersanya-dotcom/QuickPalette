@@ -635,14 +635,14 @@
                                 <TextBlock Text="Оформлення" Style="{StaticResource SectionTitle}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="240" />
+                                        <ColumnDefinition Width="310" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <ComboBox Grid.Column="0" ItemsSource="{Binding Settings.ThemeOptions}"
                                               DisplayMemberPath="Label" SelectedValuePath="Value"
                                               SelectedValue="{Binding Settings.Theme, Mode=TwoWay}" />
                                 </Grid>
-                                <TextBlock Text="Системна тема враховує світлу або темну тему Windows. Вибір зберігається й застосовується до палітри та вікна керування." Style="{StaticResource HintText}" />
+                                <TextBlock Text="Системна тема враховує світлу або темну тему Windows. Кольорові теми (Аква, Захід сонця, Ліс, Троянда) змінюють фон і акценти палітри та вікна керування. Вибір зберігається." Style="{StaticResource HintText}" />
                             </StackPanel>
                         </Border>
 

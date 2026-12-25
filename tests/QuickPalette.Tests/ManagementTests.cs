@@ -420,5 +420,24 @@ public class ManagementTests
         Assert.True(ThemeService.IsLight(ThemeMode.Light, () => false));
         Assert.True(ThemeService.IsLight(ThemeMode.System, () => true));
         Assert.False(ThemeService.IsLight(ThemeMode.System, () => false));
+        Assert.False(ThemeService.IsLight(ThemeMode.Aqua, () => true));
+        Assert.False(ThemeService.IsLight(ThemeMode.Sunset, () => true));
+        Assert.False(ThemeService.IsLight(ThemeMode.Forest, () => true));
+        Assert.False(ThemeService.IsLight(ThemeMode.Rose, () => true));
+
+        Assert.Equal("Resources/Themes/Light.xaml", ThemeService.GetDictionaryPath(ThemeMode.Light, () => false));
+        Assert.Equal("Resources/Themes/Dark.xaml", ThemeService.GetDictionaryPath(ThemeMode.Dark, () => true));
+        Assert.Equal("Resources/Themes/Light.xaml", ThemeService.GetDictionaryPath(ThemeMode.System, () => true));
+        Assert.Equal("Resources/Themes/Dark.xaml", ThemeService.GetDictionaryPath(ThemeMode.System, () => false));
+        Assert.Equal("Resources/Themes/Aqua.xaml", ThemeService.GetDictionaryPath(ThemeMode.Aqua, () => true));
+        Assert.Equal("Resources/Themes/Sunset.xaml", ThemeService.GetDictionaryPath(ThemeMode.Sunset, () => true));
+        Assert.Equal("Resources/Themes/Forest.xaml", ThemeService.GetDictionaryPath(ThemeMode.Forest, () => true));
+        Assert.Equal("Resources/Themes/Rose.xaml", ThemeService.GetDictionaryPath(ThemeMode.Rose, () => true));
+
+        var settingsVm = new SettingsViewModel(new AppSettings());
+        Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Aqua);
+        Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Sunset);
+        Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Forest);
+        Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Rose);
     }
 }

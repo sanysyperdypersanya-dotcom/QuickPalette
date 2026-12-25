@@ -7,6 +7,10 @@ public enum ThemeMode
     System,
     Light,
     Dark,
+    Aqua,
+    Sunset,
+    Forest,
+    Rose,
 }
 
 public sealed class AppSettings
