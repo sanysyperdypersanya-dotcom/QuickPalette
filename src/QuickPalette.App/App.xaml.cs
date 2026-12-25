@@ -2,6 +2,7 @@
 using System.Windows;
 using QuickPalette.App.ViewModels;
 using QuickPalette.Core.Catalog;
+using QuickPalette.Core.Discovery;
 using QuickPalette.Core.Input;
 using QuickPalette.Core.Launching;
 using QuickPalette.Core.Search;
@@ -24,6 +25,8 @@ public partial class App : System.Windows.Application
     private AppSettings? _settings;
     private UsageData? _usage;
     private PaletteViewModel? _viewModel;
+    private CatalogRefreshService? _refreshService;
+    private CancellationTokenSource? _refreshCts;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -69,6 +72,9 @@ public partial class App : System.Windows.Application
         _singleInstance.ShowRequested += () => Dispatcher.BeginInvoke(ShowPalette);
         _tray.ShowRequested += () => Dispatcher.BeginInvoke(ShowPalette);
         _tray.ExitRequested += () => Dispatcher.BeginInvoke(new Action(ExitApplication));
+        _tray.RescanRequested += () => Dispatcher.BeginInvoke(new Action(() => _ = RefreshCatalogAsync(announce: true)));
+        _tray.EnableRescan();
+        _refreshService = CatalogRefreshService.CreateDefault(() => _catalog ?? new Catalog());
 
         var gesture = HotkeyGesture.Default;
         if (HotkeyGesture.TryParse(_settings.Hotkey, out var parsed, out var parseError))
@@ -93,10 +99,15 @@ public partial class App : System.Windows.Application
         {
             ShowPalette();
         }
+
+        // Cache-first: the palette is already usable with catalog.json; discovery continues in the background.
+        _ = RefreshCatalogAsync(announce: false);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _refreshCts?.Cancel();
+        _refreshCts?.Dispose();
         _window?.AllowClose();
         _hotkey?.Dispose();
         _tray?.Dispose();
@@ -132,6 +143,85 @@ public partial class App : System.Windows.Application
 
         _tray.ShowBalloon("QuickPalette", text, System.Windows.Forms.ToolTipIcon.Warning);
     }
+
+    private async Task RefreshCatalogAsync(bool announce)
+    {
+        if (_refreshService is null || _catalogStore is null)
+        {
+            return;
+        }
+
+        _refreshCts?.Cancel();
+        _refreshCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _refreshCts = cts;
+        var token = cts.Token;
+
+        var existing = _catalog ?? new Catalog();
+        var settings = _settings ?? new AppSettings();
+        var usage = _usage ?? new UsageData();
+
+        try
+        {
+            var refreshed = await Task.Run(
+                () => _refreshService.RefreshAsync(existing, settings, token),
+                token);
+
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            string? storageWarning = null;
+            try
+            {
+                _catalogStore.Save(refreshed);
+            }
+            catch (Exception ex) when (IsStorageFailure(ex))
+            {
+                storageWarning = $"Не вдалося зберегти каталог: {ex.Message}";
+            }
+
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _catalog = refreshed;
+            _viewModel?.UpdateData(refreshed.Items, usage, settings);
+
+            if (announce)
+            {
+                _tray?.ShowBalloon(
+                    "QuickPalette",
+                    storageWarning ?? $"Каталог оновлено. Елементів: {refreshed.Items.Count}.",
+                    storageWarning is null
+                        ? System.Windows.Forms.ToolTipIcon.Info
+                        : System.Windows.Forms.ToolTipIcon.Warning);
+            }
+            else if (storageWarning is not null)
+            {
+                _tray?.ShowBalloon(
+                    "QuickPalette",
+                    storageWarning,
+                    System.Windows.Forms.ToolTipIcon.Warning);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer refresh or application exit superseded this run.
+        }
+        catch (Exception ex)
+        {
+            _tray?.ShowBalloon(
+                "QuickPalette",
+                $"Не вдалося оновити каталог: {ex.Message}",
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
+    }
+
+    private static bool IsStorageFailure(Exception ex) =>
+        ex is IOException or UnauthorizedAccessException or NotSupportedException;
 
     private void ExitApplication()
     {

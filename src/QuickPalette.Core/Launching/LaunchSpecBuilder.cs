@@ -175,12 +175,17 @@ public static class LaunchSpecBuilder
         return new LaunchSpec(fileName, arguments, path, UseShellExecute: true);
     }
 
+    /// <summary>True for a packaged-application AppUserModelID such as Name_hash!AppId.</summary>
+    public static bool IsPackagedAppId(string? target) =>
+        !string.IsNullOrWhiteSpace(target)
+        && target.Contains('!')
+        && !Path.IsPathRooted(target)
+        && !target.Contains('\\')
+        && !target.Contains('/');
+
     private static bool IsShellTarget(string target) =>
         target.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)
-        || (target.Contains('!')
-            && !Path.IsPathRooted(target)
-            && !target.Contains('\\')
-            && !target.Contains('/'));
+        || IsPackagedAppId(target);
 
     private static string? Clean(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
