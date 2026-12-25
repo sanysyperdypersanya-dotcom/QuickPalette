@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 .superpowers/
 
+
+# Published single-file build (rebuild with tools/publish.ps1)
+dist/
