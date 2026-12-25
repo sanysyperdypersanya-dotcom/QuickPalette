@@ -1,0 +1,187 @@
+using QuickPalette.Core.Catalog;
+using QuickPalette.Core.Launching;
+
+namespace QuickPalette.Core.Launching;
+
+/// <summary>Turns catalog items into concrete launch specs for apps, folders, projects and scripts.</summary>
+public static class LaunchSpecBuilder
+{
+    private const string VsCodeTemplate = "code.cmd \"{path}\"";
+    private const string WindowsTerminalTemplate = "wt.exe -d \"{path}\"";
+
+    public static LaunchSpec Build(CatalogItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return item.Kind switch
+        {
+            ItemKind.App => BuildApp(item),
+            ItemKind.Folder => BuildFolder(item),
+            ItemKind.Project => BuildProject(item),
+            ItemKind.Script => ScriptCommandBuilder.Build(item.Target, item.Arguments, item.RunInConsole),
+            _ => throw new LaunchException("Невідомий тип елемента каталогу."),
+        };
+    }
+
+    /// <summary>Validates a project opener command template. Returns null for a valid template.</summary>
+    public static string? ValidateTemplate(string? template)
+    {
+        if (string.IsNullOrWhiteSpace(template))
+        {
+            return "Шаблон запуску не може бути порожнім.";
+        }
+
+        if (!template.Contains(CommandLine.PathPlaceholder, StringComparison.Ordinal))
+        {
+            return "Шаблон запуску має містити {path}.";
+        }
+
+        if (!CommandLine.HasBalancedQuotes(template))
+        {
+            return "У шаблоні запуску непарні лапки.";
+        }
+
+        var trimmed = template.TrimStart();
+        if (trimmed.StartsWith(CommandLine.PathPlaceholder, StringComparison.Ordinal)
+            || trimmed.StartsWith($"\"{CommandLine.PathPlaceholder}", StringComparison.Ordinal))
+        {
+            return "Шаблон має починатися з назви або шляху програми, а не з {path}.";
+        }
+
+        return null;
+    }
+
+    private static LaunchSpec BuildApp(CatalogItem item)
+    {
+        var target = item.Target.Trim();
+        if (target.Length == 0)
+        {
+            throw new LaunchException("Не вказано шлях до програми або ідентифікатор застосунку.");
+        }
+
+        var workingDirectory = Clean(item.WorkingDirectory);
+
+        if (IsShellTarget(target))
+        {
+            var shellTarget = target.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)
+                ? target
+                : $"shell:AppsFolder\\{target}";
+            return new LaunchSpec(
+                "explorer.exe",
+                CommandLine.Quote(shellTarget),
+                workingDirectory,
+                UseShellExecute: true);
+        }
+
+        if (workingDirectory is null && Path.IsPathRooted(target))
+        {
+            var directory = Path.GetDirectoryName(target);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                workingDirectory = directory;
+            }
+        }
+
+        return new LaunchSpec(
+            target,
+            item.Arguments.Trim(),
+            workingDirectory,
+            UseShellExecute: true);
+    }
+
+    private static LaunchSpec BuildFolder(CatalogItem item)
+    {
+        var target = item.Target.Trim();
+        if (target.Length == 0)
+        {
+            throw new LaunchException("Не вказано шлях до папки.");
+        }
+
+        return new LaunchSpec(
+            "explorer.exe",
+            CommandLine.Quote(target),
+            target,
+            UseShellExecute: true);
+    }
+
+    private static LaunchSpec BuildProject(CatalogItem item)
+    {
+        var target = item.Target.Trim();
+        if (target.Length == 0)
+        {
+            throw new LaunchException("Не вказано шлях до проєкту.");
+        }
+
+        var opener = item.Opener ?? new ProjectOpener();
+        return opener.Kind switch
+        {
+            ProjectOpenerKind.Explorer => new LaunchSpec(
+                "explorer.exe",
+                CommandLine.Quote(target),
+                target,
+                UseShellExecute: true),
+            ProjectOpenerKind.VsCode => BuildCommandTemplate(VsCodeTemplate, target),
+            ProjectOpenerKind.WindowsTerminal => BuildCommandTemplate(WindowsTerminalTemplate, target),
+            ProjectOpenerKind.Custom => BuildCommandTemplate(opener.CustomTemplate, target),
+            _ => throw new LaunchException("Невідомий спосіб відкриття проєкту."),
+        };
+    }
+
+    private static LaunchSpec BuildCommandTemplate(string? template, string path)
+    {
+        var validationError = ValidateTemplate(template);
+        if (validationError is not null)
+        {
+            throw new LaunchException(validationError);
+        }
+
+        var expanded = CommandLine.ExpandTemplate(template!, path);
+
+        var text = expanded.Trim();
+        string fileName;
+        string arguments;
+
+        if (text.StartsWith('"'))
+        {
+            var closing = text.IndexOf('"', 1);
+            if (closing < 0)
+            {
+                throw new LaunchException("У шаблоні запуску непарні лапки.");
+            }
+
+            fileName = text[1..closing].Trim();
+            arguments = text[(closing + 1)..].Trim();
+        }
+        else
+        {
+            var split = text.IndexOfAny([' ', '\t']);
+            if (split < 0)
+            {
+                fileName = text;
+                arguments = string.Empty;
+            }
+            else
+            {
+                fileName = text[..split];
+                arguments = text[(split + 1)..].Trim();
+            }
+        }
+
+        if (fileName.Length == 0)
+        {
+            throw new LaunchException("Шаблон запуску не містить назви програми.");
+        }
+
+        return new LaunchSpec(fileName, arguments, path, UseShellExecute: true);
+    }
+
+    private static bool IsShellTarget(string target) =>
+        target.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)
+        || (target.Contains('!')
+            && !Path.IsPathRooted(target)
+            && !target.Contains('\\')
+            && !target.Contains('/'));
+
+    private static string? Clean(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

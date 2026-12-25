@@ -48,8 +48,9 @@ public sealed class PaletteViewModel : ObservableObject
         set
         {
             var changed = SetProperty(ref _query, value ?? string.Empty);
+            var hadError = _errorMessage is not null;
             ClearError();
-            if (changed || _errorMessage is not null)
+            if (changed || hadError)
             {
                 Refresh();
             }
@@ -122,6 +123,22 @@ public sealed class PaletteViewModel : ObservableObject
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         ClearError();
         Refresh();
+    }
+
+    /// <summary>Selects a row chosen by mouse. Ignores rows that are not part of the current results.</summary>
+    public void Select(PaletteRow row)
+    {
+        if (row is null || !Results.Contains(row) || ReferenceEquals(_selectedResult, row))
+        {
+            return;
+        }
+
+        SelectedResult = row;
+    }
+
+    public void ClearError()
+    {
+        ErrorMessage = null;
     }
 
     public void MoveSelection(int delta)
@@ -213,6 +230,4 @@ public sealed class PaletteViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowEmptyState));
         OnPropertyChanged(nameof(EmptyMessage));
     }
-
-    private void ClearError() => ErrorMessage = null;
 }

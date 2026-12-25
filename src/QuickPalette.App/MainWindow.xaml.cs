@@ -1,29 +1,46 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using QuickPalette.App.ViewModels;
 
 namespace QuickPalette.App;
 
-/// <summary>Borderless command palette window. Lifecycle and placement only for now; data bindings come with the view model.</summary>
+/// <summary>Borderless command palette window: keyboard navigation, launch execution and lifecycle.</summary>
 public partial class MainWindow : Window
 {
     private const int GwlExStyle = -20;
     private const long WsExToolWindow = 0x00000080L;
     private const long WsExAppWindow = 0x00040000L;
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoMove = 0x0002;
+    private const uint SwpNoActivate = 0x0010;
     private static readonly IntPtr HwndTopmost = new(-1);
 
-    public MainWindow()
+    private readonly PaletteViewModel _viewModel;
+    private bool _allowClose;
+
+    public MainWindow(PaletteViewModel viewModel)
     {
+        _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
+        DataContext = viewModel;
         Deactivated += OnDeactivated;
         PreviewKeyDown += OnPreviewKeyDown;
+        Closing += OnClosing;
     }
+
+    /// <summary>Raised for Ctrl+,; the settings window is opened by the app shell.</summary>
+    public event Action? SettingsRequested;
 
     public void ShowPalette()
     {
+        _viewModel.ClearError();
+
         if (!IsVisible)
         {
+            WindowPlacement.Place(this, Width, Height);
             Show();
         }
 
@@ -46,6 +63,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Allows the next close request to destroy the window during application shutdown.</summary>
+    public void AllowClose() => _allowClose = true;
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
@@ -61,18 +81,64 @@ public partial class MainWindow : Window
         HidePalette();
     }
 
-    private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    private void OnClosing(object? sender, CancelEventArgs e)
     {
-        if (e.Key == Key.Escape)
+        if (_allowClose)
         {
-            e.Handled = true;
-            HidePalette();
+            return;
+        }
+
+        // Alt+F4 or any other close request only hides the palette; the tray keeps the app alive.
+        e.Cancel = true;
+        HidePalette();
+    }
+
+    private void OnResultsSelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (e.AddedItems.Count > 0 && e.AddedItems[0] is PaletteRow row)
+        {
+            _viewModel.Select(row);
         }
     }
 
-    private const uint SwpNoSize = 0x0001;
-    private const uint SwpNoMove = 0x0002;
-    private const uint SwpNoActivate = 0x0010;
+    private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Escape:
+                e.Handled = true;
+                HidePalette();
+                break;
+
+            case Key.Up:
+                e.Handled = true;
+                _viewModel.MoveSelection(-1);
+                break;
+
+            case Key.Down:
+                e.Handled = true;
+                _viewModel.MoveSelection(1);
+                break;
+
+            case Key.Enter:
+                e.Handled = true;
+                if (_viewModel.ExecuteSelected())
+                {
+                    HidePalette();
+                }
+
+                break;
+
+            case Key.OemComma:
+                if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+                {
+                    e.Handled = true;
+                    SettingsRequested?.Invoke();
+                }
+
+                break;
+        }
+    }
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
     private static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
