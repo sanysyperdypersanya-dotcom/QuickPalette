@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 
 namespace QuickPalette.App;
@@ -42,7 +43,7 @@ public sealed class TrayService : IDisposable
 
         _icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = LoadAppIcon(),
             Text = "QuickPalette",
             ContextMenuStrip = menu,
             Visible = true,
@@ -86,5 +87,27 @@ public sealed class TrayService : IDisposable
         _icon.Visible = false;
         _icon.ContextMenuStrip?.Dispose();
         _icon.Dispose();
+    }
+
+    private static Icon LoadAppIcon()
+    {
+        try
+        {
+            var executable = Environment.ProcessPath;
+            if (!string.IsNullOrWhiteSpace(executable))
+            {
+                var icon = Icon.ExtractAssociatedIcon(executable);
+                if (icon is not null)
+                {
+                    return icon;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or System.ComponentModel.Win32Exception)
+        {
+            // Fall back to the generic icon below.
+        }
+
+        return SystemIcons.Application;
     }
 }

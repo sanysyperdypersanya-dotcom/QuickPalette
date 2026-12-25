@@ -35,6 +35,32 @@ public sealed record HotkeyGesture(HotkeyModifiers Modifiers, uint VirtualKey, s
 
     public static HotkeyGesture Default => Parse(DefaultText);
 
+    /// <summary>Creates a gesture from captured keyboard input (for example WPF KeyInterop.VirtualKeyFromKey).</summary>
+    public static bool TryFromVirtualKey(
+        HotkeyModifiers modifiers,
+        uint virtualKey,
+        out HotkeyGesture? gesture,
+        out string? error)
+    {
+        gesture = null;
+
+        if (modifiers == HotkeyModifiers.None)
+        {
+            error = "Потрібен щонайменше один модифікатор: Ctrl, Alt, Shift або Win.";
+            return false;
+        }
+
+        if (!CanonicalKeyNames.TryGetValue(virtualKey, out var canonical))
+        {
+            error = "Цю клавішу не можна використати в гарячій комбінації.";
+            return false;
+        }
+
+        gesture = new HotkeyGesture(modifiers, virtualKey, canonical);
+        error = null;
+        return true;
+    }
+
     public static HotkeyGesture Parse(string text) =>
         TryParse(text, out var gesture, out var error) ? gesture! : throw new FormatException(error);
 

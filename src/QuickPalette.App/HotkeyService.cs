@@ -5,16 +5,22 @@ using QuickPalette.Core.Input;
 
 namespace QuickPalette.App;
 
-/// <summary>Registers one system-wide hotkey on the palette window handle and raises Pressed on the UI thread.</summary>
+/// <summary>
+/// Registers one system-wide hotkey on the palette window handle and raises Pressed on the UI thread.
+/// A new gesture is registered under a second id before the old one is released, so a conflict leaves
+/// the previous hotkey fully usable.
+/// </summary>
 public sealed class HotkeyService : IDisposable
 {
-    private const int HotkeyId = 0x5150;
+    private const int HotkeyIdA = 0x5150;
+    private const int HotkeyIdB = 0x5151;
     private const int WmHotkey = 0x0312;
     private const uint ModNoRepeat = 0x4000;
     private const int ErrorHotkeyAlreadyRegistered = 1409;
 
     private readonly IntPtr _hwnd;
     private readonly HwndSource _source;
+    private int _activeId = HotkeyIdA;
     private bool _registered;
 
     public HotkeyService(Window window)
@@ -31,10 +37,20 @@ public sealed class HotkeyService : IDisposable
 
     public bool TryRegister(HotkeyGesture gesture, out string? error)
     {
-        Unregister();
+        ArgumentNullException.ThrowIfNull(gesture);
 
+        if (_registered && Current == gesture)
+        {
+            error = null;
+            return true;
+        }
+
+        var candidateId = _registered
+            ? (_activeId == HotkeyIdA ? HotkeyIdB : HotkeyIdA)
+            : HotkeyIdA;
         var modifiers = (uint)gesture.Modifiers | ModNoRepeat;
-        if (!RegisterHotKey(_hwnd, HotkeyId, modifiers, gesture.VirtualKey))
+
+        if (!RegisterHotKey(_hwnd, candidateId, modifiers, gesture.VirtualKey))
         {
             var code = Marshal.GetLastWin32Error();
             error = code == ErrorHotkeyAlreadyRegistered
@@ -43,7 +59,13 @@ public sealed class HotkeyService : IDisposable
             return false;
         }
 
+        if (_registered)
+        {
+            UnregisterHotKey(_hwnd, _activeId);
+        }
+
         _registered = true;
+        _activeId = candidateId;
         Current = gesture;
         error = null;
         return true;
@@ -53,7 +75,7 @@ public sealed class HotkeyService : IDisposable
     {
         if (_registered)
         {
-            UnregisterHotKey(_hwnd, HotkeyId);
+            UnregisterHotKey(_hwnd, _activeId);
             _registered = false;
             Current = null;
         }
@@ -67,7 +89,7 @@ public sealed class HotkeyService : IDisposable
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == WmHotkey && wParam.ToInt64() == HotkeyId)
+        if (msg == WmHotkey && _registered && wParam.ToInt64() == _activeId)
         {
             Pressed?.Invoke();
             handled = true;

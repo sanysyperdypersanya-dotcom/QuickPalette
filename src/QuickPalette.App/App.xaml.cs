@@ -1,12 +1,15 @@
-﻿using System.IO;
+﻿using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using QuickPalette.App.ViewModels;
+using QuickPalette.Core;
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Discovery;
 using QuickPalette.Core.Input;
 using QuickPalette.Core.Launching;
 using QuickPalette.Core.Search;
 using QuickPalette.Core.Settings;
+using QuickPalette.Core.Startup;
 using QuickPalette.Core.Usage;
 
 namespace QuickPalette.App;
@@ -17,6 +20,8 @@ public partial class App : System.Windows.Application
     private HotkeyService? _hotkey;
     private TrayService? _tray;
     private MainWindow? _window;
+    private ThemeService? _theme;
+    private StartupRegistration? _startup;
 
     private CatalogStore? _catalogStore;
     private SettingsStore? _settingsStore;
@@ -28,9 +33,29 @@ public partial class App : System.Windows.Application
     private CatalogRefreshService? _refreshService;
     private CancellationTokenSource? _refreshCts;
 
+    private ManagerWindow? _managerWindow;
+    private ManagerViewModel? _managerViewModel;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        DispatcherUnhandledException += (_, args) =>
+        {
+            AppLog.Error("Необроблена помилка інтерфейсу", args.Exception);
+            args.Handled = true;
+            _tray?.ShowBalloon(
+                "QuickPalette",
+                "Сталася помилка. Подробиці в журналі app.log.",
+                System.Windows.Forms.ToolTipIcon.Warning);
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            AppLog.Error("Необроблена помилка", args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            AppLog.Error("Необроблена помилка фонового завдання", args.Exception);
+            args.SetObserved();
+        };
 
         _singleInstance = new SingleInstance("QuickPalette");
         if (!_singleInstance.IsFirstInstance)
@@ -40,6 +65,7 @@ public partial class App : System.Windows.Application
         }
 
         _tray = new TrayService();
+        AppLog.Info("Старт QuickPalette");
         var warnings = new List<string>();
 
         _catalogStore = new CatalogStore();
@@ -57,6 +83,18 @@ public partial class App : System.Windows.Application
         _usage = usageLoad.Usage;
         AddWarning(warnings, usageLoad.Warning);
 
+        _theme = new ThemeService(this);
+        try
+        {
+            _theme.Apply(_settings.Theme);
+        }
+        catch (Exception ex)
+        {
+            warnings.Add($"Не вдалося застосувати тему: {ex.Message}");
+        }
+
+        _startup = new StartupRegistration();
+
         var launcher = new LaunchService(_usage, usagePersister: _usageStore.Save);
         _viewModel = new PaletteViewModel(
             new SearchEngine(),
@@ -72,8 +110,13 @@ public partial class App : System.Windows.Application
         _singleInstance.ShowRequested += () => Dispatcher.BeginInvoke(ShowPalette);
         _tray.ShowRequested += () => Dispatcher.BeginInvoke(ShowPalette);
         _tray.ExitRequested += () => Dispatcher.BeginInvoke(new Action(ExitApplication));
-        _tray.RescanRequested += () => Dispatcher.BeginInvoke(new Action(() => _ = RefreshCatalogAsync(announce: true)));
+        _tray.RescanRequested += () => Dispatcher.BeginInvoke(new Action(() => _ = SafeRefreshCatalogAsync(announce: true)));
+        _tray.ManageRequested += () => Dispatcher.BeginInvoke(new Action(OpenManager));
+        _tray.AutostartToggleRequested += () => Dispatcher.BeginInvoke(new Action(ToggleAutostartFromTray));
+        _window.SettingsRequested += OpenManager;
         _tray.EnableRescan();
+        _tray.EnableManagement();
+        UpdateTrayAutostart();
         _refreshService = CatalogRefreshService.CreateDefault(() => _catalog ?? new Catalog());
 
         var gesture = HotkeyGesture.Default;
@@ -91,23 +134,43 @@ public partial class App : System.Windows.Application
             warnings.Add(hotkeyError ?? "Не вдалося зареєструвати гарячу клавішу.");
         }
 
+        foreach (var warning in warnings)
+        {
+            AppLog.Error("Попередження запуску: " + warning);
+        }
+
         ShowWarnings(warnings);
 
         var background = e.Args.Any(arg =>
             string.Equals(arg, "--background", StringComparison.OrdinalIgnoreCase));
-        if (!background)
+        var manage = e.Args.Any(arg =>
+            string.Equals(arg, "--manage", StringComparison.OrdinalIgnoreCase));
+        if (manage)
+        {
+            OpenManager();
+        }
+        else if (!background)
         {
             ShowPalette();
         }
 
         // Cache-first: the palette is already usable with catalog.json; discovery continues in the background.
-        _ = RefreshCatalogAsync(announce: false);
+        _ = SafeRefreshCatalogAsync(announce: false);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        AppLog.Info("Вихід QuickPalette");
         _refreshCts?.Cancel();
         _refreshCts?.Dispose();
+        if (_managerWindow is not null)
+        {
+            _managerWindow.Closed -= OnManagerClosed;
+            _managerWindow.Close();
+            _managerWindow = null;
+            _managerViewModel = null;
+        }
+
         _window?.AllowClose();
         _hotkey?.Dispose();
         _tray?.Dispose();
@@ -144,11 +207,261 @@ public partial class App : System.Windows.Application
         _tray.ShowBalloon("QuickPalette", text, System.Windows.Forms.ToolTipIcon.Warning);
     }
 
-    private async Task RefreshCatalogAsync(bool announce)
+    // ---------- Management window ----------
+
+    private void OpenManager()
+    {
+        if (_managerWindow is not null)
+        {
+            if (_managerWindow.WindowState == WindowState.Minimized)
+            {
+                _managerWindow.WindowState = WindowState.Normal;
+            }
+
+            _managerWindow.Activate();
+            return;
+        }
+
+        if (_catalog is null || _settings is null || _startup is null)
+        {
+            return;
+        }
+
+        _window?.HidePalette();
+        _managerViewModel = new ManagerViewModel(
+            _catalog,
+            _settings,
+            SaveCatalogFromManager,
+            ApplySettingsFromManager,
+            RescanFromManagerAsync,
+            _startup,
+            OpenDirectory);
+        var manager = new ManagerWindow(_managerViewModel);
+        manager.Closed += OnManagerClosed;
+        _managerWindow = manager;
+        manager.Show();
+        manager.Activate();
+    }
+
+    private void OnManagerClosed(object? sender, EventArgs e)
+    {
+        if (sender is ManagerWindow manager)
+        {
+            manager.Closed -= OnManagerClosed;
+        }
+
+        _managerWindow = null;
+        _managerViewModel = null;
+        UpdateTrayAutostart();
+    }
+
+    private string? SaveCatalogFromManager(Catalog catalog)
+    {
+        if (_catalogStore is null)
+        {
+            return "Сховище каталогу недоступне.";
+        }
+
+        try
+        {
+            _catalogStore.Save(catalog);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return $"Не вдалося зберегти каталог: {ex.Message}";
+        }
+
+        _catalog = catalog;
+        if (_viewModel is not null && _usage is not null && _settings is not null)
+        {
+            _viewModel.UpdateData(_catalog.Items, _usage, _settings);
+        }
+
+        return null;
+    }
+
+    private string? ApplySettingsFromManager(AppSettings next)
+    {
+        if (_hotkey is null || _settingsStore is null)
+        {
+            return "Служби налаштувань недоступні.";
+        }
+
+        if (!HotkeyGesture.TryParse(next.Hotkey, out var gesture, out var parseError))
+        {
+            return parseError ?? "Некоректна гаряча комбінація.";
+        }
+
+        var previousGesture = _hotkey.Current;
+        var hotkeyChanged = !Equals(previousGesture, gesture);
+        if (hotkeyChanged && !_hotkey.TryRegister(gesture!, out var hotkeyError))
+        {
+            // The old hotkey is still registered because HotkeyService attempts the candidate first.
+            return hotkeyError ?? "Не вдалося зареєструвати нову гарячу клавішу.";
+        }
+
+        try
+        {
+            _settingsStore.Save(next);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            if (hotkeyChanged)
+            {
+                if (previousGesture is null)
+                {
+                    _hotkey.Unregister();
+                }
+                else
+                {
+                    _hotkey.TryRegister(previousGesture, out _);
+                }
+            }
+
+            return $"Не вдалося зберегти налаштування: {ex.Message}";
+        }
+
+        _settings = next;
+        if (_viewModel is not null && _catalog is not null && _usage is not null)
+        {
+            _viewModel.UpdateData(_catalog.Items, _usage, next);
+        }
+
+        try
+        {
+            _theme?.Apply(next.Theme);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return $"Налаштування збережено, але тему не застосовано: {ex.Message}";
+        }
+
+        UpdateTrayAutostart();
+        return null;
+    }
+
+    private async Task<int> RescanFromManagerAsync()
+    {
+        try
+        {
+            var count = await RefreshCatalogCoreAsync(announce: false);
+            if (count < 0)
+            {
+                throw new InvalidOperationException("Сканування скасовано.");
+            }
+
+            return count;
+        }
+        catch (OperationCanceledException)
+        {
+            throw new InvalidOperationException("Сканування скасовано.");
+        }
+    }
+
+    private static void OpenDirectory(string path)
+    {
+        Directory.CreateDirectory(path);
+        Process.Start(new ProcessStartInfo
+        {
+            FileName = path,
+            UseShellExecute = true,
+        });
+    }
+
+    // ---------- Autostart ----------
+
+    private void UpdateTrayAutostart()
+    {
+        if (_tray is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _tray.EnableAutostart(true, _startup?.IsEnabled ?? false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _tray.EnableAutostart(false, false);
+        }
+    }
+
+    private void ToggleAutostartFromTray()
+    {
+        if (_startup is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var enable = !_startup.IsEnabled;
+            if (enable)
+            {
+                _startup.Enable();
+            }
+            else
+            {
+                _startup.Disable();
+            }
+
+            _tray?.ShowBalloon(
+                "QuickPalette",
+                enable ? "Автозапуск увімкнено." : "Автозапуск вимкнено.",
+                System.Windows.Forms.ToolTipIcon.Info);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _tray?.ShowBalloon(
+                "QuickPalette",
+                $"Не вдалося змінити автозапуск: {ex.Message}",
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
+
+        _tray?.EnableAutostart(true, SafeAutostartEnabled());
+        _managerViewModel?.RefreshAutostart();
+    }
+
+    private bool SafeAutostartEnabled()
+    {
+        try
+        {
+            return _startup?.IsEnabled ?? false;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
+    // ---------- Catalog refresh ----------
+
+    private async Task SafeRefreshCatalogAsync(bool announce)
+    {
+        try
+        {
+            await RefreshCatalogCoreAsync(announce);
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer refresh or exit superseded this run.
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Не вдалося оновити каталог", ex);
+            _tray?.ShowBalloon(
+                "QuickPalette",
+                $"Не вдалося оновити каталог: {ex.Message}",
+                System.Windows.Forms.ToolTipIcon.Warning);
+        }
+    }
+
+    private async Task<int> RefreshCatalogCoreAsync(bool announce)
     {
         if (_refreshService is null || _catalogStore is null)
         {
-            return;
+            return _catalog?.Items.Count ?? 0;
         }
 
         _refreshCts?.Cancel();
@@ -161,63 +474,52 @@ public partial class App : System.Windows.Application
         var settings = _settings ?? new AppSettings();
         var usage = _usage ?? new UsageData();
 
+        var refreshed = await Task.Run(
+            () => _refreshService.RefreshAsync(existing, settings, token),
+            token);
+
+        if (token.IsCancellationRequested)
+        {
+            return -1;
+        }
+
+        string? storageWarning = null;
         try
         {
-            var refreshed = await Task.Run(
-                () => _refreshService.RefreshAsync(existing, settings, token),
-                token);
-
-            if (token.IsCancellationRequested)
-            {
-                return;
-            }
-
-            string? storageWarning = null;
-            try
-            {
-                _catalogStore.Save(refreshed);
-            }
-            catch (Exception ex) when (IsStorageFailure(ex))
-            {
-                storageWarning = $"Не вдалося зберегти каталог: {ex.Message}";
-            }
-
-            if (token.IsCancellationRequested)
-            {
-                return;
-            }
-
-            _catalog = refreshed;
-            _viewModel?.UpdateData(refreshed.Items, usage, settings);
-
-            if (announce)
-            {
-                _tray?.ShowBalloon(
-                    "QuickPalette",
-                    storageWarning ?? $"Каталог оновлено. Елементів: {refreshed.Items.Count}.",
-                    storageWarning is null
-                        ? System.Windows.Forms.ToolTipIcon.Info
-                        : System.Windows.Forms.ToolTipIcon.Warning);
-            }
-            else if (storageWarning is not null)
-            {
-                _tray?.ShowBalloon(
-                    "QuickPalette",
-                    storageWarning,
-                    System.Windows.Forms.ToolTipIcon.Warning);
-            }
+            _catalogStore.Save(refreshed);
         }
-        catch (OperationCanceledException)
+        catch (Exception ex) when (IsStorageFailure(ex))
         {
-            // A newer refresh or application exit superseded this run.
+            storageWarning = $"Не вдалося зберегти каталог: {ex.Message}";
         }
-        catch (Exception ex)
+
+        if (token.IsCancellationRequested)
+        {
+            return -1;
+        }
+
+        _catalog = refreshed;
+        _viewModel?.UpdateData(refreshed.Items, usage, settings);
+        _managerViewModel?.Catalog.ReplaceCatalog(refreshed);
+
+        if (announce)
         {
             _tray?.ShowBalloon(
                 "QuickPalette",
-                $"Не вдалося оновити каталог: {ex.Message}",
+                storageWarning ?? $"Каталог оновлено. Елементів: {refreshed.Items.Count}.",
+                storageWarning is null
+                    ? System.Windows.Forms.ToolTipIcon.Info
+                    : System.Windows.Forms.ToolTipIcon.Warning);
+        }
+        else if (storageWarning is not null)
+        {
+            _tray?.ShowBalloon(
+                "QuickPalette",
+                storageWarning,
                 System.Windows.Forms.ToolTipIcon.Warning);
         }
+
+        return refreshed.Items.Count;
     }
 
     private static bool IsStorageFailure(Exception ex) =>

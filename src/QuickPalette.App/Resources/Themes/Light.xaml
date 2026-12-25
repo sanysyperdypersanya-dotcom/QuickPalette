@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFF3F4F6" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="AppBorderBrush" Color="#FFD7DBE3" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF1F2430" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF4B5565" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#FF6B7280" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF2563EB" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF1D4ED8" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#FFDBEAFE" />
+    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FFFEE2E2" />
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#FF991B1B" />
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="#FF166534" />
+    <SolidColorBrush x:Key="FooterBackgroundBrush" Color="#FFF8FAFC" />
+    <SolidColorBrush x:Key="PaletteBackgroundBrush" Color="#FAFFFFFF" />
+    <SolidColorBrush x:Key="PaletteBorderBrush" Color="#FFD7DBE3" />
+    <SolidColorBrush x:Key="PaletteTextBrush" Color="#FF1F2430" />
+    <SolidColorBrush x:Key="PaletteMutedBrush" Color="#FF6B7280" />
+    <SolidColorBrush x:Key="PaletteSelectionBrush" Color="#FFDBEAFE" />
+    <SolidColorBrush x:Key="PaletteHoverBrush" Color="#FFEFF2F7" />
+    <SolidColorBrush x:Key="PaletteErrorBrush" Color="#FFFEE2E2" />
+    <SolidColorBrush x:Key="PaletteFooterBrush" Color="#FFE9EDF4" />
+</ResourceDictionary>

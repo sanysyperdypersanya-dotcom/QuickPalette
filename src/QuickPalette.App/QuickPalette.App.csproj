@@ -15,6 +15,15 @@
     <AssemblyName>QuickPalette</AssemblyName>
     <RootNamespace>QuickPalette.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\QuickPalette.ico</ApplicationIcon>
+    <Product>QuickPalette</Product>
+    <AssemblyTitle>QuickPalette</AssemblyTitle>
+    <Version>1.0.0</Version>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\QuickPalette.ico" />
+    <Resource Include="Assets\QuickPalette.png" />
+  </ItemGroup>
 
 </Project>
