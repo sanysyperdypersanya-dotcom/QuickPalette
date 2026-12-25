@@ -102,6 +102,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnSettingsButtonClick(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        SettingsRequested?.Invoke();
+    }
+
     /// <summary>Single click on a result launches it (apps, Explorer, projects, scripts or web row).</summary>
     private void OnResultsPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {

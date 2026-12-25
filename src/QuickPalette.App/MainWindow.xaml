@@ -9,6 +9,30 @@
         WindowStartupLocation="Manual" UseLayoutRounding="True"
         SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
+        <Style x:Key="GearButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource PaletteMutedBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PaletteHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PaletteTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="PaletteRowStyle" TargetType="{x:Type ListBoxItem}">
             <Setter Property="Height" Value="31" />
             <Setter Property="Margin" Value="10,0" />
@@ -159,10 +183,24 @@
                 </Grid>
 
                 <Border Grid.Row="2" Background="{DynamicResource PaletteFooterBrush}" CornerRadius="0,0,14,14">
-                    <TextBlock Margin="22,0" VerticalAlignment="Center"
-                               Text="↑↓ вибір   Enter відкрити   Esc закрити   Ctrl+, керування"
-                               Foreground="{DynamicResource PaletteMutedBrush}"
-                               FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12" />
+                    <Grid Margin="22,0,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center"
+                                   Text="↑↓ вибір   Enter або клік відкрити   Esc закрити"
+                                   Foreground="{DynamicResource PaletteMutedBrush}"
+                                   FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12" />
+                        <Button x:Name="SettingsButton" Grid.Column="1"
+                                Width="28" Height="26" VerticalAlignment="Center"
+                                Style="{StaticResource GearButtonStyle}"
+                                Click="OnSettingsButtonClick"
+                                AutomationProperties.Name="Налаштування"
+                                ToolTip="Налаштування: вигляд, теми, файли, джерела (Ctrl+,)">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                        </Button>
+                    </Grid>
                 </Border>
             </Grid>
         </Border>
