@@ -145,6 +145,24 @@ public class PaletteViewModelTests
     }
 
     [Fact]
+    public void ExecuteRow_LaunchesTheClickedRow_AndIgnoresStaleRows()
+    {
+        var (vm, launcher, _, _) = CreateVm([Item("alpha", "Alpha"), Item("beta", "Beta")]);
+        vm.Query = "a"; // matches both; first row selected
+        var clicked = vm.Results.First(r => r.Item!.Id == "beta");
+
+        var executed = vm.ExecuteRow(clicked);
+
+        Assert.True(executed);
+        Assert.Equal("beta", Assert.Single(launcher.LaunchedItems).Id);
+        Assert.Equal("beta", vm.SelectedResult!.Item!.Id);
+
+        vm.Query = "zzz";
+        Assert.False(vm.ExecuteRow(clicked)); // row is no longer part of the visible results
+        Assert.Single(launcher.LaunchedItems);
+    }
+
+    [Fact]
     public void ExecuteSelected_LocalSuccess_InvokesLauncher()
     {
         var (vm, launcher, _, _) = CreateVm([Item("alpha", "Alpha")]);

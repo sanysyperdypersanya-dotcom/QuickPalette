@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using QuickPalette.App.ViewModels;
@@ -99,6 +100,44 @@ public partial class MainWindow : Window
         {
             _viewModel.Select(row);
         }
+    }
+
+    /// <summary>Single click on a result launches it (apps, Explorer, projects, scripts or web row).</summary>
+    private void OnResultsPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left)
+        {
+            return;
+        }
+
+        var container = FindAncestor<ListBoxItem>(e.OriginalSource as DependencyObject);
+        if (container?.DataContext is not PaletteRow row || !_viewModel.Results.Contains(row))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (_viewModel.ExecuteRow(row))
+        {
+            HidePalette();
+        }
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
+    {
+        while (current is not null)
+        {
+            if (current is T match)
+            {
+                return match;
+            }
+
+            current = current is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
+                ? System.Windows.Media.VisualTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+        }
+
+        return null;
     }
 
     private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)

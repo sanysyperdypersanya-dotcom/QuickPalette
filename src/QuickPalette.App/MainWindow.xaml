@@ -90,6 +90,7 @@
                              ItemsSource="{Binding Results}"
                              SelectedItem="{Binding SelectedResult, Mode=OneWay}"
                              SelectionChanged="OnResultsSelectionChanged"
+                             PreviewMouseLeftButtonUp="OnResultsPreviewMouseLeftButtonUp"
                              ItemContainerStyle="{StaticResource PaletteRowStyle}"
                              Background="Transparent" BorderThickness="0" Padding="0,4"
                              Focusable="False"

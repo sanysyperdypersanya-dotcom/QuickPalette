@@ -166,6 +166,18 @@ public sealed class PaletteViewModel : ObservableObject
         SelectedResult = Results[next];
     }
 
+    /// <summary>Selects and launches a row clicked or pressed by the user; stale rows are ignored.</summary>
+    public bool ExecuteRow(PaletteRow? row)
+    {
+        if (row is null || !Results.Contains(row))
+        {
+            return false;
+        }
+
+        SelectedResult = row;
+        return ExecuteSelected();
+    }
+
     public bool ExecuteSelected()
     {
         var row = SelectedResult;
