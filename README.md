@@ -1,103 +1,170 @@
 # QuickPalette
 
-Швидкий мінімальний лаунчер для Windows 11 у стилі command palette: глобальна гаряча клавіша відкриває вікно по центру, 2–3 літери фільтрують застосунки, проєкти, папки, скрипти та файли (зображення, документи Word/Excel/PDF тощо), `Enter` або клік запускає вибране. Пошук в інтернеті вимкнений типово й відкриває запит лише в браузері за замовчуванням.
+**A fast, minimal command-palette launcher for Windows 11.** Press one hotkey, type 2–3 letters, and open apps, projects, folders, scripts, images and documents — with Enter or a single click.
 
-## Запуск
+![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D6?logo=windows11&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-210%20passing-brightgreen)
+![License](https://img.shields.io/badge/license-Apache%202.0-blue)
 
-Готовий портативний файл: **`dist\QuickPalette.exe`** (self-contained single-file, .NET 10 не потрібно встановлювати).
+QuickPalette lives in the system tray and stays out of your way. A global hotkey (`Ctrl+Alt+Space` by default) opens a centered, borderless palette. Everything is local: web search is opt-in, off by default, and opens only in your default browser — there is no built-in HTTP client.
 
-- Після запуску застосунок живе у треї, а палітра відкривається гарячою клавішею **`Ctrl+Alt+Space`** (типово).
-- Другий запуск `QuickPalette.exe` не створює другу копію, а показує вже запущену палітру.
-- `--background` — старт без показу палітри (використовується автозапуском).
-- `--manage` — одразу відкрити вікно керування.
+> The application UI is in Ukrainian. This README documents the project in English.
 
-## Керування з палітри
+<p align="center">
+  <img src="docs/screenshots/palette-aqua.png" alt="QuickPalette palette with the Aqua theme" width="620">
+</p>
+<p align="center">
+  <img src="docs/screenshots/manager-aqua.png" alt="QuickPalette settings window with the Aqua theme" width="760">
+</p>
 
-| Дія | Клавіша |
+## Highlights
+
+- **Instant local search** — exact match → prefix → word initials → substring → subsequence. Usage and recency only break ties within the same tier.
+- **Finds everything you launch** — apps and Microsoft Store apps, projects, folders, scripts, and common images/documents.
+- **Single-click launch** — press `Enter` or click a result to open it; the palette hides on success and stays open with a readable error if a launch fails.
+- **Project openers** — File Explorer by default, or VS Code, Windows Terminal, or your own command template containing `{path}`.
+- **Scripts** — `.ps1`, `.cmd`/`.bat`, `.py`, `.js`, with optional hidden console mode.
+- **Seven themes** — System, Light, Dark, plus gradient color themes **Aqua** (blue-cyan), **Sunset**, **Forest**, and **Rose**.
+- **Background discovery** — cache-first catalog refresh; scanners keep their previous items if a scan fails, and your edits/disabled flags survive rescans.
+- **Autostart** — optional per-user registration via `HKCU\...\Run` with `--background`.
+- **Tiny footprint** — C# 14, .NET 10 LTS, WPF + WinForms tray only, `System.Text.Json`, xUnit; no third-party runtime packages.
+- **Robust by design** — atomic UTF-8 storage, corrupted JSON quarantined to `*.corrupt`, rolling file log, global exception handlers.
+
+## Run
+
+Build the self-contained, single-file executable:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\publish.ps1
+```
+
+This produces `dist\QuickPalette.exe` (win-x64, ~72 MB). .NET does not need to be installed on the target machine.
+
+> `dist/` is git-ignored; build it locally with the command above.
+
+Run it, and QuickPalette appears in the system tray:
+
+- Press **`Ctrl+Alt+Space`** to open the palette.
+- Running `QuickPalette.exe` again does not start a second copy — it shows the existing palette.
+- Use the gear button or `Ctrl+,` to open settings.
+
+### Command-line flags
+
+| Flag | Effect |
 |---|---|
-| Показати / сховати палітру | `Ctrl+Alt+Space` (налаштовується) |
-| Вибір рядка | `↑` / `↓`, наведення мишею або клік |
-| Запустити вибране | `Enter` або клік по рядку |
-| Закрити палітру | `Esc` або клік поза вікном |
-| Відкрити керування | `Ctrl+,` або кнопка-шестірня (⚙) праворуч унизу палітри |
+| `--background` | Start in the tray without showing the palette (used by autostart). |
+| `--manage` | Open the settings/management window immediately. |
 
-Порожній запит показує найуживаніші й нещодавні елементи. Ранжування: точний збіг → префікс → ініціали/початок слова → підрядок → підпослідовність; часте використання лише розв'язує нічиї в межах одного рівня. Враховуються назва, псевдоніми, ключові слова, українська/кирилиця без урахування регістру. Показується до 9 локальних результатів.
+## Usage
 
-## Вікно керування (`Ctrl+,` або меню трею → «Керування…»)
+| Action | Input |
+|---|---|
+| Show / hide palette | `Ctrl+Alt+Space` (configurable) |
+| Move selection | `↑` / `↓`, mouse hover, or click |
+| Launch selected item | `Enter` or click the row |
+| Close palette | `Esc` or click outside the window |
+| Open settings | `Ctrl+,` or the gear button (⚙) in the bottom-right corner of the palette |
 
-- **Каталог** — додавання, редагування, видалення, увімкнення/вимкнення елементів. Типи: програма (`.exe`, `.lnk`, AppUserModelID), проєкт (тека + спосіб відкриття), папка, скрипт. Поля: назва, ціль, аргументи, робоча тека, псевдоніми, ключові слова. Для проєктів: Провідник (типово), VS Code, Windows Terminal або власна команда з `{path}`. Для скриптів: показувати консоль або запускати приховано.
+An empty query shows your most-used and recent items. Up to **9 local results** are displayed. Matching is case-insensitive and Cyrillic-aware; names, aliases, and keywords are searched, and file extensions are indexed as keywords (try `docx` or `pdf`).
 
-### Теми та стилі
+## Files and File Explorer
 
-- **Системна** — автоматично світла або темна за темою Windows; **Світла**; **Темна**.
-- Кольорові теми з градієнтним фоном і власними акцентами: **Аква (синьо-блакитна)**, **Захід сонця (фіолетово-рожева)**, **Ліс (смарагдова)**, **Троянда (рожева)**.
-- Тема змінює фон, панелі, поля, виділення, рамки й акценти одразу в палітрі та вікні керування; вибір зберігається в `settings.json`.
-- **Джерела** — увімкнення сканування меню «Пуск» і застосунків Microsoft Store, теки для пошуку проєктів/скриптів/файлів із глибиною 0–6 і способом відкриття, кнопка «Зберегти й пересканувати». Файли зображень і документів автоматично індексуються в «Документах», «Робочому столі», «Завантаженнях», «Зображеннях» (і відповідних теках OneDrive) до глибини 3–4, а також у всіх доданих теках до вибраної глибини; до 2500 файлів.
-- **Загальні** — гаряча клавіша (захоплення комбінації з Ctrl/Alt/Shift/Win), автозапуск (HKCU Run, значення `QuickPalette`), тема (Системна/Світла/Темна + кольорові: **Аква — синьо-блакитна**, Захід сонця, Ліс, Троянда), пошук в інтернеті (типово **вимкнено**; Google/Bing/DuckDuckGo або власний https-шаблон із `{query}`), теки даних і журналів.
+QuickPalette indexes common images and documents automatically, and launches them in whatever app Windows associates with that file type (Word, Excel, Photos, etc.).
 
-### Файли та «Провідник»
+- **Images:** `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.tif`, `.tiff`, `.svg`, `.ico`, `.heic`, `.heif`
+- **Documents:** `.doc`, `.docx`, `.docm`, `.xls`, `.xlsx`, `.xlsm`, `.ppt`, `.pptx`, `.pptm`, `.pdf`, `.txt`, `.rtf`, `.csv`, `.md`, `.one`, `.odt`, `.ods`, `.odp`, `.epub`
+- **Default locations:** Documents, Desktop, Downloads, Pictures (and their OneDrive equivalents), to depth 3–4. Any folder added on the **Sources** tab is scanned to its configured depth (0–6).
+- **Limits:** up to 2,500 files; noisy folders (`node_modules`, `.git`, `bin`, `obj`, etc.) and Office lock/temp files are skipped.
+- **Built-in Explorer entry:** search `Провідник`, `explorer`, `файли`, `папки`, `files`, or `folders` to open “This PC”. You can rename or disable it in the catalog.
+- **Manual files:** Catalog → New → type **File** → Browse….
 
-- Шукайте файл за назвою або розширенням: `звіт`, `photo`, `docx`, `pdf`. Вбудовані типи: зображення (`.png`, `.jpg`, `.jpeg`, `.gif`, `.bmp`, `.webp`, `.svg`, `.tif`, `.ico`, `.heic`), документи (`.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.pdf`, `.txt`, `.rtf`, `.csv`, `.md`, `.one`, `.odt`, `.ods`, `.odp`, `.epub`).
-- `Enter` або клік відкриває файл у програмі, призначеній у Windows для цього типу (Word, Excel, переглядач фото тощо).
-- Вбудований елемент **«Провідник»** (псевдоніми `explorer`, `файли`, `папки`, `files`) відкриває вікно «Цей ПК». Його можна вимкнути чи перейменувати в каталозі.
-- Власний файл можна додати вручну: «Каталог» → «Новий» → тип **«Файл»** → «Огляд…».
+## Management window
 
-Зміни в редакторі каталогу зберігаються кнопкою «Зберегти елемент». Якщо елемент було знайдено сканером, після редагування він стає ручним і зберігається під час наступних пересканувань. Перемикач «вимкнено» для знайдених елементів також зберігається.
+Open it with `Ctrl+,`, the palette gear button, or the tray menu (the tray labels are in Ukrainian).
 
-## Меню трею
+- **Catalog** — add, edit, delete, enable/disable items. Types: app (`.exe`, `.lnk`, AppUserModelID, `shell:` target), project (folder + opener), folder, script, file. Fields include name, target, arguments, working directory, aliases, keywords, and per-project opener. Editing a scanner-discovered item converts it to a manual item while keeping its ID; failed saves roll back in-memory edits.
+- **Sources** — toggle Start Menu / Microsoft Store scanning; add scan folders with depth 0–6 and a project opener; “Save and rescan”.
+- **General** — hotkey capture (Ctrl/Alt/Shift/Win + key), autostart toggle, theme picker, opt-in web search (Google, Bing, DuckDuckGo, or a custom `https` template containing `{query}`), and buttons to open data/log folders.
 
-«Показати», «Керування…», «Пересканувати», «Автозапуск» (перемикач), «Вихід».
+### Themes
 
-## Поведінка запуску
+System (follows Windows light/dark), Light, Dark, and four gradient themes:
 
-- Програми — через оболонку Windows (`ShellExecute`); AppUserModelID (наприклад, `Microsoft.WindowsCalculator_8wekyb3d8bbwe!App`) — через `explorer.exe shell:AppsFolder\…`.
-- Файли зображень і документів — через оболонку Windows у програмі за замовчуванням для розширення (Word, Excel, Photos тощо).
-- Проєкти — Провідник, `code.cmd "{path}"` (VS Code), `wt.exe -d "{path}"` (Windows Terminal) або власний шаблон із `{path}`.
-- Скрипти: `.ps1` → `powershell.exe`, `.cmd`/`.bat` → `cmd.exe /d /s /c`, `.py` → `python.exe`, `.js` → `node.exe`. Прихований режим запускає без вікна консолі.
-- Перед запуском перевіряються існування теки/проєкту/скрипту/робочої теки; помилка показується в палітрі, а палітра лишається відкритою.
-- Історія використання записується лише після успішного запуску.
+| Theme | Look |
+|---|---|
+| **Aqua** | Blue-cyan gradient with cyan accents |
+| **Sunset** | Violet-rose gradient with warm coral accents |
+| **Forest** | Deep green gradient with emerald accents |
+| **Rose** | Burgundy gradient with pink accents |
 
-## Пошук в інтернеті
+The selected theme restyles the palette and the management window immediately and is saved in `settings.json`.
 
-- Типово вимкнений: інтернет-рядок не показується, URL не формується.
-- Після ввімкнення в налаштуваннях інтернет-рядок завжди стоїть під локальними результатами й вибирається лише тоді, коли локальних збігів немає.
-- Запит відкривається тільки в браузері за замовчуванням (`Process.Start` з `UseShellExecute=true`). Вбудованого HTTP-клієнта немає.
-- Власний шаблон має бути абсолютною `https`-адресою з літералом `{query}`; запит кодується як UTF-8.
+## Launch behavior
 
-## Дані, журнали, відновлення
+| Item type | How it opens |
+|---|---|
+| App (`.exe`, `.lnk`, file association) | Windows shell (`UseShellExecute`) |
+| Store app / AppUserModelID | `explorer.exe shell:AppsFolder\<AUMID>` |
+| Project | File Explorer by default; `code.cmd "{path}"` (VS Code); `wt.exe -d "{path}"` (Windows Terminal); or a custom `{path}` template |
+| Folder | File Explorer (`explorer.exe "<path>"`) |
+| File (image/document) | Default associated app via `UseShellExecute` |
+| Script `.ps1` / `.cmd`, `.bat` / `.py` / `.js` | `powershell.exe` / `cmd.exe /d /s /c` / `python.exe` / `node.exe`; hidden console when configured |
 
-- `%APPDATA%\QuickPalette\catalog.json` — каталог;
-- `%APPDATA%\QuickPalette\settings.json` — налаштування;
-- `%APPDATA%\QuickPalette\usage.json` — історія використання;
-- `%LOCALAPPDATA%\QuickPalette\logs\app.log` — журнал (до ~1 МБ, старіший файл зберігається як `app.log.old`).
+Targets and working directories are validated before launch. Usage history is recorded only after the process starts successfully; history-save failures never fail an already successful launch.
 
-Записи атомарні (тимчасовий файл + перейменування). Пошкоджений або несумісний JSON перейменовується на `*.corrupt`, застосунок стартує з типовими значеннями й показує попередження. Каталог великий, тому перший запуск одразу показує кеш, а сканування виконується у фоні; невдалий сканер не видаляє свої попередні елементи.
+## Web search (off by default)
 
-## Збірка та тести
+When disabled, no web row is shown and no URL is constructed. When enabled in settings, a web-search row appears below local results and is selected only when there are no local matches. Enter/click opens it in your default browser via `Process.Start` with `UseShellExecute=true` — there is no in-app HTTP client. A custom template must be an absolute `https` URL containing the literal `{query}`; the query is UTF-8 encoded.
 
-Потрібні .NET 10 SDK і Windows 11 x64.
+## Data, logs and recovery
+
+| Path | Purpose |
+|---|---|
+| `%APPDATA%\QuickPalette\catalog.json` | Catalog |
+| `%APPDATA%\QuickPalette\settings.json` | Settings |
+| `%APPDATA%\QuickPalette\usage.json` | Usage history |
+| `%LOCALAPPDATA%\QuickPalette\logs\app.log` | Rolling log (~1 MB; previous file kept as `app.log.old`) |
+
+Writes are atomic (temp file + rename). Corrupted or incompatible JSON is renamed to `*.corrupt`, defaults are loaded, and a warning is shown. On startup the palette appears immediately from the cached catalog while discovery continues in the background; a failed scanner keeps that source's cached items.
+
+## Build, test and project layout
+
+Requirements: .NET 10 SDK and Windows 11 x64.
 
 ```powershell
 dotnet test QuickPalette.sln --nologo -v q
 dotnet run --project src\QuickPalette.App\QuickPalette.App.csproj
-.\tools\make-icon.ps1      # перегенерувати іконку (Assets\QuickPalette.ico/.png)
-.\tools\publish.ps1        # self-contained single-file exe у dist\
+powershell -ExecutionPolicy Bypass -File tools\make-icon.ps1   # regenerate Assets\QuickPalette.ico/.png
+powershell -ExecutionPolicy Bypass -File tools\publish.ps1    # self-contained single-file exe in dist\
 ```
 
-Структура:
+```text
+src/
+  QuickPalette.Core/     models, stores, search, launchers, scanners, validation, autostart
+  QuickPalette.App/      WPF windows, tray, hotkey, themes, ViewModels, icon
+tests/
+  QuickPalette.Tests/    xUnit test suite (210 tests)
+tools/
+  make-icon.ps1          generates the app icon from the neon glyph design
+  publish.ps1            builds dist\QuickPalette.exe (win-x64, self-contained, single file)
+docs/
+  screenshots/           README screenshots
+  superpowers/plans/     implementation plan
+```
 
-- `src\QuickPalette.Core` — моделі, сховища, пошук, запуск, сканери, автозапуск;
-- `src\QuickPalette.App` — WPF-вікна, трей, гаряча клавіша, теми, ViewModels;
-- `tests\QuickPalette.Tests` — модульні тести (xUnit);
-- `tools\` — генерація іконки та публікація;
-- `dist\QuickPalette.exe` — опублікований застосунок.
+## Verified behavior & known limitations
 
-## Перевірено вручну
+- Hotkey shows a centered 660×440 palette on the cursor's monitor; second launch reveals the same instance; `Esc` hides it.
+- A hotkey conflict registers a candidate under a second ID first, so the previous hotkey stays usable if the new one is taken.
+- Autostart adds/removes `"<exe>" --background` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`QuickPalette`).
+- Click/Enter launch was smoke-tested with Windows Calculator, Word, Notepad, File Explorer and a `.ps1` path containing Cyrillic and spaces.
+- **Requires Windows 11 x64.**
+- Palette item icons are typed glyphs (no per-app icon extraction yet).
+- The UI is currently in Ukrainian.
+- The palette is a fixed-size overlay and does not support tabbed browsing, plugins, or cloud sync.
 
-- Гаряча клавіша відкриває центроване вікно; повторний запуск показує наявне вікно; `Esc` ховає.
-- Пошук фільтрує каталог (`qp` → `QuickPalette Проєкт`); `Enter` запускає елемент (перевірено на `.ps1` із кирилицею та пробілами в шляху).
-- Конфлікт гарячої клавіші: кандидат реєструється під окремим id; якщо зайнятий — стара комбінація лишається робочою (автотести `HotkeyServiceTests`).
-- Вікно керування: каталог, джерела, загальні; автозапуск записує/видаляє значення в `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; тема Light застосовується й повертається до System; захоплення нової комбінації та її реєстрація після збереження.
-- Опублікований `dist\QuickPalette.exe` запускається, відкриває палітру й реєструє гарячу клавішу; каталог наповнюється реальними застосунками з меню «Пуск» і `shell:AppsFolder`.
+## License
 
-Відомі обмеження: підтримуються лише Windows 11 x64; значки елементів у палітрі — типові гліфи за типом (без вилучення значків із програм); інтерфейс українською.
+Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE).
