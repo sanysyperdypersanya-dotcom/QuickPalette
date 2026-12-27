@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using QuickPalette.Core.Input;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.App;
 
@@ -27,7 +28,9 @@ public sealed class HotkeyService : IDisposable
     {
         _hwnd = new WindowInteropHelper(window).EnsureHandle();
         _source = HwndSource.FromHwnd(_hwnd)
-                  ?? throw new InvalidOperationException("Не вдалося отримати вікно для гарячої клавіші.");
+                  ?? throw new InvalidOperationException(L10n.T(
+                      "Не вдалося отримати вікно для гарячої клавіші.",
+                      "Could not get the window handle for the hotkey."));
         _source.AddHook(WndProc);
     }
 
@@ -54,8 +57,10 @@ public sealed class HotkeyService : IDisposable
         {
             var code = Marshal.GetLastWin32Error();
             error = code == ErrorHotkeyAlreadyRegistered
-                ? $"Комбінацію {gesture.Format()} уже використовує інша програма."
-                : $"Не вдалося зареєструвати {gesture.Format()} (код {code}).";
+                ? L10n.F("Комбінацію {0} уже використовує інша програма.",
+                    "The combination {0} is already used by another application.", gesture.Format())
+                : L10n.F("Не вдалося зареєструвати {0} (код {1}).",
+                    "Could not register {0} (code {1}).", gesture.Format(), code);
             return false;
         }
 

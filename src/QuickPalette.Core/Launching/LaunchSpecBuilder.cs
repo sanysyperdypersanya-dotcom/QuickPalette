@@ -1,5 +1,6 @@
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Launching;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.Core.Launching;
 
@@ -20,7 +21,7 @@ public static class LaunchSpecBuilder
             ItemKind.Project => BuildProject(item),
             ItemKind.Script => ScriptCommandBuilder.Build(item.Target, item.Arguments, item.RunInConsole),
             ItemKind.File => BuildFile(item),
-            _ => throw new LaunchException("Невідомий тип елемента каталогу."),
+            _ => throw new LaunchException(L10n.T("Невідомий тип елемента каталогу.", "Unknown catalog item type.")),
         };
     }
 
@@ -29,24 +30,25 @@ public static class LaunchSpecBuilder
     {
         if (string.IsNullOrWhiteSpace(template))
         {
-            return "Шаблон запуску не може бути порожнім.";
+            return L10n.T("Шаблон запуску не може бути порожнім.", "Launch template cannot be empty.");
         }
 
         if (!template.Contains(CommandLine.PathPlaceholder, StringComparison.Ordinal))
         {
-            return "Шаблон запуску має містити {path}.";
+            return L10n.T("Шаблон запуску має містити {path}.", "Launch template must contain {path}.");
         }
 
         if (!CommandLine.HasBalancedQuotes(template))
         {
-            return "У шаблоні запуску непарні лапки.";
+            return L10n.T("У шаблоні запуску непарні лапки.", "Launch template has unbalanced quotes.");
         }
 
         var trimmed = template.TrimStart();
         if (trimmed.StartsWith(CommandLine.PathPlaceholder, StringComparison.Ordinal)
             || trimmed.StartsWith($"\"{CommandLine.PathPlaceholder}", StringComparison.Ordinal))
         {
-            return "Шаблон має починатися з назви або шляху програми, а не з {path}.";
+            return L10n.T("Шаблон має починатися з назви або шляху програми, а не з {path}.",
+                "Template must start with an application name or path, not {path}.");
         }
 
         return null;
@@ -57,7 +59,8 @@ public static class LaunchSpecBuilder
         var target = item.Target.Trim();
         if (target.Length == 0)
         {
-            throw new LaunchException("Не вказано шлях до програми або ідентифікатор застосунку.");
+            throw new LaunchException(L10n.T("Не вказано шлях до програми або ідентифікатор застосунку.",
+                "No application path or application ID specified."));
         }
 
         var workingDirectory = Clean(item.WorkingDirectory);
@@ -95,7 +98,7 @@ public static class LaunchSpecBuilder
         var target = item.Target.Trim();
         if (target.Length == 0)
         {
-            throw new LaunchException("Не вказано шлях до папки.");
+            throw new LaunchException(L10n.T("Не вказано шлях до папки.", "No folder path specified."));
         }
 
         return new LaunchSpec(
@@ -110,7 +113,7 @@ public static class LaunchSpecBuilder
         var target = item.Target.Trim();
         if (target.Length == 0)
         {
-            throw new LaunchException("Не вказано шлях до файлу.");
+            throw new LaunchException(L10n.T("Не вказано шлях до файлу.", "No file path specified."));
         }
 
         return new LaunchSpec(target, string.Empty, WorkingDirectory: null, UseShellExecute: true);
@@ -121,7 +124,7 @@ public static class LaunchSpecBuilder
         var target = item.Target.Trim();
         if (target.Length == 0)
         {
-            throw new LaunchException("Не вказано шлях до проєкту.");
+            throw new LaunchException(L10n.T("Не вказано шлях до проєкту.", "No project path specified."));
         }
 
         var opener = item.Opener ?? new ProjectOpener();
@@ -135,7 +138,7 @@ public static class LaunchSpecBuilder
             ProjectOpenerKind.VsCode => BuildCommandTemplate(VsCodeTemplate, target),
             ProjectOpenerKind.WindowsTerminal => BuildCommandTemplate(WindowsTerminalTemplate, target),
             ProjectOpenerKind.Custom => BuildCommandTemplate(opener.CustomTemplate, target),
-            _ => throw new LaunchException("Невідомий спосіб відкриття проєкту."),
+            _ => throw new LaunchException(L10n.T("Невідомий спосіб відкриття проєкту.", "Unknown project opener.")),
         };
     }
 
@@ -158,7 +161,7 @@ public static class LaunchSpecBuilder
             var closing = text.IndexOf('"', 1);
             if (closing < 0)
             {
-                throw new LaunchException("У шаблоні запуску непарні лапки.");
+                throw new LaunchException(L10n.T("У шаблоні запуску непарні лапки.", "Launch template has unbalanced quotes."));
             }
 
             fileName = text[1..closing].Trim();
@@ -181,7 +184,8 @@ public static class LaunchSpecBuilder
 
         if (fileName.Length == 0)
         {
-            throw new LaunchException("Шаблон запуску не містить назви програми.");
+            throw new LaunchException(L10n.T("Шаблон запуску не містить назви програми.",
+                "Launch template does not contain an application name."));
         }
 
         return new LaunchSpec(fileName, arguments, path, UseShellExecute: true);

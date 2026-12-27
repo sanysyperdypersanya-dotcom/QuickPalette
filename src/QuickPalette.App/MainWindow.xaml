@@ -90,7 +90,7 @@
                                  FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24"
                                  VerticalContentAlignment="Center" Padding="0"
                                  Text="{Binding Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="Введіть назву: провідник, calc, docx…" IsHitTestVisible="False"
+                        <TextBlock Text="{DynamicResource UiSearchPlaceholder}" IsHitTestVisible="False"
                                    FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24"
                                    Foreground="{DynamicResource PaletteMutedBrush}" VerticalAlignment="Center">
                             <TextBlock.Style>
@@ -189,15 +189,15 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" VerticalAlignment="Center"
-                                   Text="↑↓ вибір   Enter або клік відкрити   Esc закрити"
+                                   Text="{DynamicResource UiFooterHints}"
                                    Foreground="{DynamicResource PaletteMutedBrush}"
                                    FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="12" />
                         <Button x:Name="SettingsButton" Grid.Column="1"
                                 Width="28" Height="26" VerticalAlignment="Center"
                                 Style="{StaticResource GearButtonStyle}"
                                 Click="OnSettingsButtonClick"
-                                AutomationProperties.Name="Налаштування"
-                                ToolTip="Налаштування: вигляд, теми, файли, джерела (Ctrl+,)">
+                                AutomationProperties.Name="{DynamicResource UiSettingsAutomationName}"
+                                ToolTip="{DynamicResource UiSettingsTooltip}">
                             <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
                         </Button>
                     </Grid>

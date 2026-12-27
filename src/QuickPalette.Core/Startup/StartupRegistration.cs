@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Win32;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.Core.Startup;
 
@@ -18,7 +19,9 @@ public sealed class StartupRegistration
         _executablePath = string.IsNullOrWhiteSpace(executablePath)
             ? Environment.ProcessPath
               ?? Process.GetCurrentProcess().MainModule?.FileName
-              ?? throw new InvalidOperationException("Не вдалося визначити шлях до QuickPalette.exe.")
+              ?? throw new InvalidOperationException(L10n.T(
+                  "Не вдалося визначити шлях до QuickPalette.exe.",
+                  "Could not determine the QuickPalette.exe path."))
             : executablePath;
         _runKeyPath = string.IsNullOrWhiteSpace(runKeyPath) ? DefaultRunKeyPath : runKeyPath;
     }
@@ -40,7 +43,9 @@ public sealed class StartupRegistration
     public void Enable()
     {
         using var key = Registry.CurrentUser.CreateSubKey(_runKeyPath, writable: true)
-                        ?? throw new InvalidOperationException("Не вдалося відкрити розділ автозапуску в реєстрі.");
+                        ?? throw new InvalidOperationException(L10n.T(
+                            "Не вдалося відкрити розділ автозапуску в реєстрі.",
+                            "Could not open the autostart registry key."));
         key.SetValue(ValueName, BuildCommand(_executablePath), RegistryValueKind.String);
     }
 

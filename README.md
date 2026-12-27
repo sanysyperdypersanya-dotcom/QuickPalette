@@ -5,12 +5,12 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D6?logo=windows11&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-219%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-221%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 QuickPalette lives in the system tray and stays out of your way. A global hotkey (`Ctrl+Alt+Space` by default) opens a centered, borderless palette. Everything is local: web search is opt-in, off by default, and opens only in your default browser — there is no built-in HTTP client.
 
-> The application UI is in Ukrainian. This README documents the project in English.
+> The application UI is available in **Ukrainian** (default) and **English**. This README documents the project in English.
 
 <p align="center">
   <img src="docs/screenshots/palette-aqua.png" alt="QuickPalette palette with the Aqua theme" width="620">
@@ -27,6 +27,7 @@ QuickPalette lives in the system tray and stays out of your way. A global hotkey
 - **Project openers** — File Explorer by default, or VS Code, Windows Terminal, or your own command template containing `{path}`.
 - **Scripts** — `.ps1`, `.cmd`/`.bat`, `.py`, `.js`, with optional hidden console mode.
 - **Seven themes** — System, Light, Dark, plus gradient color themes **Aqua** (blue-cyan), **Sunset**, **Forest**, and **Rose**.
+- **English & Ukrainian UI** — switch interface language in Settings → General → Interface language; the palette, management window, tray menu and messages update immediately.
 - **Background discovery** — cache-first catalog refresh; scanners keep their previous items if a scan fails, and your edits/disabled flags survive rescans.
 - **Autostart** — optional per-user registration via `HKCU\...\Run` with `--background`.
 - **Tiny footprint** — C# 14, .NET 10 LTS, WPF + WinForms tray only, `System.Text.Json`, xUnit; no third-party runtime packages.
@@ -89,11 +90,11 @@ QuickPalette indexes common images and documents automatically, and launches the
 
 ## Management window
 
-Open it with `Ctrl+,`, the palette gear button, or the tray menu (the tray labels are in Ukrainian).
+Open it with `Ctrl+,`, the palette gear button, or the tray menu.
 
 - **Catalog** — add, edit, delete, enable/disable items. Types: app (`.exe`, `.lnk`, AppUserModelID, `shell:` target), project (folder + opener), folder, script, file. Fields include name, target, arguments, working directory, aliases, keywords, and per-project opener. Editing a scanner-discovered item converts it to a manual item while keeping its ID; failed saves roll back in-memory edits.
 - **Sources** — toggle Start Menu / Microsoft Store scanning; add scan folders with depth 0–6 and a project opener; “Save and rescan”.
-- **General** — hotkey capture (Ctrl/Alt/Shift/Win + key), autostart toggle, theme picker, opt-in web search (Google, Bing, DuckDuckGo, or a custom `https` template containing `{query}`), and buttons to open data/log folders.
+- **General** — interface language (Українська / English), hotkey capture (Ctrl/Alt/Shift/Win + key), autostart toggle, theme picker, opt-in web search (Google, Bing, DuckDuckGo, or a custom `https` template containing `{query}`), and buttons to open data/log folders.
 
 ### Themes
 
@@ -107,6 +108,13 @@ System (follows Windows light/dark), Light, Dark, and four gradient themes:
 | **Rose** | Burgundy gradient with pink accents |
 
 The selected theme restyles the palette and the management window immediately and is saved in `settings.json`.
+
+### Languages
+
+- **Українська** (default) and **English**.
+- Choose **Settings → General → Interface language** and save; the language is stored in `settings.json` under `language` (`Ukrainian` or `English`).
+- All visible UI text is localized: palette placeholder/footer/kind labels, management window tabs and hints, theme and item-type names, validation/launch errors, tray menu, and startup/background notifications.
+- Switching language does not change your catalog data (item names stay as you entered them) or restart the app.
 
 ## Launch behavior
 
@@ -152,7 +160,7 @@ src/
   QuickPalette.Core/     models, stores, search, launchers, scanners, validation, autostart
   QuickPalette.App/      WPF windows, tray, hotkey, themes, ViewModels, icon
 tests/
-  QuickPalette.Tests/    xUnit test suite (219 tests)
+  QuickPalette.Tests/    xUnit test suite (221 tests)
 tools/
   make-icon.ps1          generates the app icon from the neon glyph design
   publish.ps1            builds dist\QuickPalette.exe (win-x64, self-contained, single file)
@@ -169,7 +177,7 @@ docs/
 - Click/Enter launch was smoke-tested with Windows Calculator, Word, Notepad, File Explorer and a `.ps1` path containing Cyrillic and spaces.
 - **Requires Windows 11 x64.**
 - Palette item icons are typed glyphs (no per-app icon extraction yet).
-- The UI is currently in Ukrainian.
+- UI languages: Ukrainian (default) and English.
 - The palette is a fixed-size overlay and does not support tabbed browsing, plugins, or cloud sync.
 
 ## License

@@ -1,4 +1,5 @@
 using QuickPalette.Core.Launching;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.Core.Catalog;
 
@@ -38,14 +39,14 @@ public static class CatalogValidation
     public const int MaxDepth = 6;
 
     public static string? ValidateName(string? name) =>
-        string.IsNullOrWhiteSpace(name) ? "Вкажіть назву елемента." : null;
+        string.IsNullOrWhiteSpace(name) ? L10n.T("Вкажіть назву елемента.", "Enter an item name.") : null;
 
     public static string? ValidateTarget(ItemKind kind, string? target)
     {
         var value = target?.Trim() ?? string.Empty;
         if (value.Length == 0)
         {
-            return "Вкажіть ціль елемента.";
+            return L10n.T("Вкажіть ціль елемента.", "Enter an item target.");
         }
 
         try
@@ -63,40 +64,41 @@ public static class CatalogValidation
                     {
                         return File.Exists(value) || Directory.Exists(value)
                             ? null
-                            : "Файл програми не знайдено.";
+                            : L10n.T("Файл програми не знайдено.", "Application file not found.");
                     }
 
                     return ResolveOnPath(value) is not null
                         ? null
-                        : "Програму не знайдено. Вкажіть повний шлях або AppUserModelID.";
+                        : L10n.T("Програму не знайдено. Вкажіть повний шлях або AppUserModelID.",
+                            "Application not found. Enter a full path or AppUserModelID.");
 
                 case ItemKind.Folder:
                     return Path.IsPathFullyQualified(value) && Directory.Exists(value)
                         ? null
-                        : "Папка не існує.";
+                        : L10n.T("Папка не існує.", "Folder does not exist.");
 
                 case ItemKind.Project:
                     return Path.IsPathFullyQualified(value) && Directory.Exists(value)
                         ? null
-                        : "Тека проєкту не існує.";
+                        : L10n.T("Тека проєкту не існує.", "Project folder does not exist.");
 
                 case ItemKind.Script:
                     return Path.IsPathFullyQualified(value) && File.Exists(value)
                         ? null
-                        : "Файл скрипту не знайдено.";
+                        : L10n.T("Файл скрипту не знайдено.", "Script file not found.");
 
                 case ItemKind.File:
                     return Path.IsPathFullyQualified(value) && File.Exists(value)
                         ? null
-                        : "Файл не знайдено.";
+                        : L10n.T("Файл не знайдено.", "File not found.");
 
                 default:
-                    return "Невідомий тип елемента.";
+                    return L10n.T("Невідомий тип елемента.", "Unknown item type.");
             }
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException or UnauthorizedAccessException)
         {
-            return $"Некоректний шлях: {ex.Message}";
+            return L10n.F("Некоректний шлях: {0}", "Invalid path: {0}", ex.Message);
         }
     }
 
@@ -112,11 +114,11 @@ public static class CatalogValidation
         {
             return Path.IsPathFullyQualified(value) && Directory.Exists(value)
                 ? null
-                : "Робоча тека не існує.";
+                : L10n.T("Робоча тека не існує.", "Working directory does not exist.");
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException or UnauthorizedAccessException)
         {
-            return $"Некоректна робоча тека: {ex.Message}";
+            return L10n.F("Некоректна робоча тека: {0}", "Invalid working directory: {0}", ex.Message);
         }
     }
 
@@ -133,11 +135,11 @@ public static class CatalogValidation
     }
 
     public static string? ValidateScanRootPath(string? path) =>
-        string.IsNullOrWhiteSpace(path) ? "Вкажіть теку для сканування." : null;
+        string.IsNullOrWhiteSpace(path) ? L10n.T("Вкажіть теку для сканування.", "Choose a folder to scan.") : null;
 
     public static string? ValidateDepth(int depth) =>
         depth is < MinDepth or > MaxDepth
-            ? $"Глибина має бути від {MinDepth} до {MaxDepth}."
+            ? L10n.F("Глибина має бути від {0} до {1}.", "Depth must be between {0} and {1}.", MinDepth, MaxDepth)
             : null;
 
     private static string? ResolveOnPath(string fileName)

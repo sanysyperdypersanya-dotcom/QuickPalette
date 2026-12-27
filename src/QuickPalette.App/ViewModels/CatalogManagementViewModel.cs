@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Discovery;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.App.ViewModels;
 
@@ -35,22 +36,24 @@ public sealed class CatalogManagementViewModel : ObservableObject
 
     public ObservableCollection<CatalogItemViewModel> Items { get; private set; }
 
-    public IReadOnlyList<OptionItem<ItemKind>> KindOptions { get; } =
+    public IReadOnlyList<OptionItem<ItemKind>> KindOptions =>
     [
-        new(ItemKind.App, "Програма"),
-        new(ItemKind.Project, "Проєкт"),
-        new(ItemKind.Folder, "Папка"),
-        new(ItemKind.Script, "Скрипт"),
-        new(ItemKind.File, "Файл"),
+        new(ItemKind.App, L10n.T("Програма", "App")),
+        new(ItemKind.Project, L10n.T("Проєкт", "Project")),
+        new(ItemKind.Folder, L10n.T("Папка", "Folder")),
+        new(ItemKind.Script, L10n.T("Скрипт", "Script")),
+        new(ItemKind.File, L10n.T("Файл", "File")),
     ];
 
-    public IReadOnlyList<OptionItem<ProjectOpenerKind>> OpenerOptions { get; } =
+    public IReadOnlyList<OptionItem<ProjectOpenerKind>> OpenerOptions =>
     [
-        new(ProjectOpenerKind.Explorer, "Провідник"),
+        new(ProjectOpenerKind.Explorer, L10n.T("Провідник", "File Explorer")),
         new(ProjectOpenerKind.VsCode, "VS Code"),
         new(ProjectOpenerKind.WindowsTerminal, "Windows Terminal"),
-        new(ProjectOpenerKind.Custom, "Власна команда"),
+        new(ProjectOpenerKind.Custom, L10n.T("Власна команда", "Custom command")),
     ];
+
+    public string ItemsCountText => L10n.F("Елементів: {0}", "Items: {0}", Items.Count);
 
     public CatalogItemViewModel? Selected
     {
@@ -91,10 +94,13 @@ public sealed class CatalogManagementViewModel : ObservableObject
     public bool IsCustomOpener => _openerKind == ProjectOpenerKind.Custom;
 
     public string SourceText => _selected is null
-        ? (_isNew ? "Новий елемент (вручну)" : "Виберіть елемент або створіть новий")
-        : _selected.SourceLabel == "скан"
-            ? "Знайдено сканером; після збереження стане ручним"
-            : "Ручний елемент";
+        ? (_isNew
+            ? L10n.T("Новий елемент (вручну)", "New item (manual)")
+            : L10n.T("Виберіть елемент або створіть новий", "Select an item or create a new one"))
+        : CatalogSources.IsDiscovered(_selected.Item.Source)
+            ? L10n.T("Знайдено сканером; після збереження стане ручним",
+                "Found by scanner; saving converts it to a manual item")
+            : L10n.T("Ручний елемент", "Manual item");
 
     public string? ErrorMessage
     {
@@ -206,7 +212,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
 
         if (_selected is null && !_isNew)
         {
-            ErrorMessage = "Виберіть елемент або створіть новий.";
+            ErrorMessage = L10n.T("Виберіть елемент або створіть новий.", "Select an item or create a new one.");
             return false;
         }
 
@@ -250,7 +256,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
         var index = _catalog.Items.IndexOf(existing);
         if (index < 0)
         {
-            ErrorMessage = "Елемент більше не існує в каталозі.";
+            ErrorMessage = L10n.T("Елемент більше не існує в каталозі.", "The item no longer exists in the catalog.");
             return false;
         }
 
@@ -274,7 +280,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
         ErrorMessage = null;
         if (row is null)
         {
-            ErrorMessage = "Виберіть елемент для видалення.";
+            ErrorMessage = L10n.T("Виберіть елемент для видалення.", "Select an item to delete.");
             return false;
         }
 
@@ -295,6 +301,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
 
         var wasSelected = ReferenceEquals(_selected, row);
         Items.Remove(row);
+        OnPropertyChanged(nameof(ItemsCountText));
         if (wasSelected)
         {
             _selected = null;
@@ -316,6 +323,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
         _catalog.Items ??= [];
         Items = BuildRows();
         OnPropertyChanged(nameof(Items));
+        OnPropertyChanged(nameof(ItemsCountText));
         Selected = selectedId is null
             ? null
             : Items.FirstOrDefault(i => string.Equals(i.Item.Id, selectedId, StringComparison.OrdinalIgnoreCase));
@@ -377,7 +385,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return $"Не вдалося зберегти каталог: {ex.Message}";
+            return L10n.F("Не вдалося зберегти каталог: {0}", "Could not save the catalog: {0}", ex.Message);
         }
     }
 
@@ -385,6 +393,7 @@ public sealed class CatalogManagementViewModel : ObservableObject
     {
         Items = BuildRows();
         OnPropertyChanged(nameof(Items));
+        OnPropertyChanged(nameof(ItemsCountText));
         ErrorMessage = null;
         Selected = selectedId is null
             ? null
@@ -442,6 +451,19 @@ public sealed class CatalogManagementViewModel : ObservableObject
         OnPropertyChanged(nameof(IsScript));
         OnPropertyChanged(nameof(IsCustomOpener));
         OnPropertyChanged(nameof(SourceText));
+    }
+
+    /// <summary>Re-raises localized choices and row labels after the UI language changes.</summary>
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(KindOptions));
+        OnPropertyChanged(nameof(OpenerOptions));
+        OnPropertyChanged(nameof(SourceText));
+        OnPropertyChanged(nameof(ItemsCountText));
+        foreach (var row in Items)
+        {
+            row.Refresh();
+        }
     }
 
     private void NotifyEditorState()

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Input;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Settings;
 
 namespace QuickPalette.App.ViewModels;
@@ -12,6 +13,7 @@ public sealed class SettingsViewModel : ObservableObject
 {
     private string _hotkey;
     private ThemeMode _theme;
+    private AppLanguage _language;
     private bool _scanStartMenu;
     private bool _webSearchEnabled;
     private string _webProvider;
@@ -22,6 +24,7 @@ public sealed class SettingsViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(settings);
         _hotkey = settings.Hotkey;
         _theme = settings.Theme;
+        _language = settings.Language;
         _scanStartMenu = settings.ScanStartMenu;
         _webSearchEnabled = settings.WebSearch.Enabled;
         _webProvider = string.IsNullOrWhiteSpace(settings.WebSearch.Provider) ? "Google" : settings.WebSearch.Provider;
@@ -38,23 +41,29 @@ public sealed class SettingsViewModel : ObservableObject
 
     public ObservableCollection<ScanRootViewModel> ScanRoots { get; }
 
-    public IReadOnlyList<OptionItem<ThemeMode>> ThemeOptions { get; } =
+    public IReadOnlyList<OptionItem<ThemeMode>> ThemeOptions =>
     [
-        new(ThemeMode.System, "Системна"),
-        new(ThemeMode.Light, "Світла"),
-        new(ThemeMode.Dark, "Темна"),
-        new(ThemeMode.Aqua, "Аква — синьо-блакитна"),
-        new(ThemeMode.Sunset, "Захід сонця — фіолетово-рожева"),
-        new(ThemeMode.Forest, "Ліс — смарагдова"),
-        new(ThemeMode.Rose, "Троянда — рожева"),
+        new(ThemeMode.System, L10n.T("Системна", "System")),
+        new(ThemeMode.Light, L10n.T("Світла", "Light")),
+        new(ThemeMode.Dark, L10n.T("Темна", "Dark")),
+        new(ThemeMode.Aqua, L10n.T("Аква — синьо-блакитна", "Aqua — blue-cyan")),
+        new(ThemeMode.Sunset, L10n.T("Захід сонця — фіолетово-рожева", "Sunset — violet-rose")),
+        new(ThemeMode.Forest, L10n.T("Ліс — смарагдова", "Forest — emerald")),
+        new(ThemeMode.Rose, L10n.T("Троянда — рожева", "Rose — pink")),
     ];
 
-    public IReadOnlyList<OptionItem<string>> WebProviderOptions { get; } =
+    public IReadOnlyList<OptionItem<string>> WebProviderOptions =>
     [
         new("Google", "Google"),
         new("Bing", "Bing"),
         new("DuckDuckGo", "DuckDuckGo"),
-        new("Custom", "Власний шаблон"),
+        new("Custom", L10n.T("Власний шаблон", "Custom template")),
+    ];
+
+    public IReadOnlyList<OptionItem<AppLanguage>> LanguageOptions =>
+    [
+        new(AppLanguage.Ukrainian, "Українська"),
+        new(AppLanguage.English, "English"),
     ];
 
     public string Hotkey
@@ -67,6 +76,12 @@ public sealed class SettingsViewModel : ObservableObject
     {
         get => _theme;
         set => SetProperty(ref _theme, value);
+    }
+
+    public AppLanguage Language
+    {
+        get => _language;
+        set => SetProperty(ref _language, value);
     }
 
     public bool ScanStartMenu
@@ -101,6 +116,18 @@ public sealed class SettingsViewModel : ObservableObject
 
     public bool IsCustomWebProvider => string.Equals(_webProvider, "Custom", StringComparison.Ordinal);
 
+    /// <summary>Re-raises localized choices after the UI language changes.</summary>
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(ThemeOptions));
+        OnPropertyChanged(nameof(WebProviderOptions));
+        OnPropertyChanged(nameof(LanguageOptions));
+        foreach (var root in ScanRoots)
+        {
+            root.RefreshLocalization();
+        }
+    }
+
     public ScanRootViewModel AddScanRoot(string path = "")
     {
         var root = new ScanRootViewModel { Path = path };
@@ -114,7 +141,7 @@ public sealed class SettingsViewModel : ObservableObject
 
         if (!HotkeyGesture.TryParse(Hotkey, out var gesture, out var hotkeyError))
         {
-            error = hotkeyError ?? "Некоректна гаряча комбінація.";
+            error = hotkeyError ?? L10n.T("Некоректна гаряча комбінація.", "Invalid hotkey.");
             return false;
         }
 
@@ -127,7 +154,7 @@ public sealed class SettingsViewModel : ObservableObject
             var pathError = CatalogValidation.ValidateScanRootPath(path);
             if (pathError is not null)
             {
-                error = $"Тека №{number}: {pathError}";
+                error = L10n.F("Тека №{0}: {1}", "Folder #{0}: {1}", number, pathError);
                 return false;
             }
 
@@ -143,20 +170,23 @@ public sealed class SettingsViewModel : ObservableObject
 
             if (!isExistingDirectory)
             {
-                error = $"Тека №{number} не існує: {path}";
+                error = L10n.F("Тека №{0} не існує: {1}", "Folder #{0} does not exist: {1}", number, path);
                 return false;
             }
 
             if (!int.TryParse(root.DepthText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var depth))
             {
-                error = $"Тека №{number}: глибина має бути цілим числом.";
+                error = L10n.F(
+                    "Тека №{0}: глибина має бути цілим числом.",
+                    "Folder #{0}: depth must be an integer.",
+                    number);
                 return false;
             }
 
             var depthError = CatalogValidation.ValidateDepth(depth);
             if (depthError is not null)
             {
-                error = $"Тека №{number}: {depthError}";
+                error = L10n.F("Тека №{0}: {1}", "Folder #{0}: {1}", number, depthError);
                 return false;
             }
 
@@ -166,7 +196,7 @@ public sealed class SettingsViewModel : ObservableObject
             var openerError = CatalogValidation.ValidateOpener(opener);
             if (openerError is not null)
             {
-                error = $"Тека №{number}: {openerError}";
+                error = L10n.F("Тека №{0}: {1}", "Folder #{0}: {1}", number, openerError);
                 return false;
             }
 
@@ -197,6 +227,7 @@ public sealed class SettingsViewModel : ObservableObject
             Version = AppSettings.CurrentVersion,
             Hotkey = gesture!.Format(),
             Theme = Theme,
+            Language = Language,
             ScanStartMenu = ScanStartMenu,
             ScanRoots = roots,
             WebSearch = new WebSearchSettings

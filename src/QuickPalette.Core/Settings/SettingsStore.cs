@@ -1,4 +1,5 @@
 using System.Text.Json;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Storage;
 
 namespace QuickPalette.Core.Settings;
@@ -28,12 +29,15 @@ public sealed class SettingsStore
             var settings = AtomicJsonFile.Read<AppSettings>(FilePath);
             if (settings is null)
             {
-                return Recover("файл порожній");
+                return Recover(L10n.T("файл порожній", "file is empty"));
             }
 
             if (settings.Version != AppSettings.CurrentVersion)
             {
-                return Recover($"непідтримувана версія {settings.Version}");
+                return Recover(L10n.F(
+                    "непідтримувана версія {0}",
+                    "unsupported version {0}",
+                    settings.Version));
             }
 
             settings.ScanRoots ??= [];
@@ -42,7 +46,7 @@ public sealed class SettingsStore
         }
         catch (Exception ex) when (IsRecoverable(ex))
         {
-            return Recover($"помилка читання: {ex.Message}");
+            return Recover(L10n.F("помилка читання: {0}", "read error: {0}", ex.Message));
         }
     }
 
@@ -58,8 +62,17 @@ public sealed class SettingsStore
     {
         var backup = AtomicJsonFile.TryQuarantine(FilePath);
         var warning = backup is null
-            ? $"Не вдалося прочитати {Path.GetFileName(FilePath)} ({reason}). Застосовано налаштування за замовчуванням."
-            : $"Файл {Path.GetFileName(FilePath)} пошкоджено ({reason}). Його перенесено в {Path.GetFileName(backup)}, застосовано налаштування за замовчуванням.";
+            ? L10n.F(
+                "Не вдалося прочитати {0} ({1}). Застосовано налаштування за замовчуванням.",
+                "Could not read {0} ({1}). Default settings were loaded.",
+                Path.GetFileName(FilePath),
+                reason)
+            : L10n.F(
+                "Файл {0} пошкоджено ({1}). Його перенесено в {2}, застосовано налаштування за замовчуванням.",
+                "File {0} is corrupted ({1}). It was moved to {2} and default settings were loaded.",
+                Path.GetFileName(FilePath),
+                reason,
+                Path.GetFileName(backup));
         return new SettingsLoadResult(new AppSettings(), warning);
     }
 

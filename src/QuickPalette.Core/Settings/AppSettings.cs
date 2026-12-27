@@ -1,4 +1,5 @@
 using QuickPalette.Core.Catalog;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.Core.Settings;
 
@@ -22,6 +23,8 @@ public sealed class AppSettings
     public string Hotkey { get; set; } = "Ctrl+Alt+Space";
 
     public ThemeMode Theme { get; set; } = ThemeMode.System;
+
+    public AppLanguage Language { get; set; } = AppLanguage.Ukrainian;
 
     public bool ScanStartMenu { get; set; } = true;
 
@@ -52,19 +55,19 @@ public sealed class WebSearchSettings
     {
         if (string.IsNullOrWhiteSpace(template))
         {
-            return "Шаблон пошуку не може бути порожнім.";
+            return L10n.T("Шаблон пошуку не може бути порожнім.", "Search template cannot be empty.");
         }
 
         if (!template.Contains("{query}", StringComparison.Ordinal))
         {
-            return "Шаблон має містити {query}.";
+            return L10n.T("Шаблон має містити {query}.", "Template must contain {query}.");
         }
 
         var probe = template.Replace("{query}", "test", StringComparison.Ordinal);
         if (!Uri.TryCreate(probe, UriKind.Absolute, out var uri)
             || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
         {
-            return "Шаблон має бути абсолютною https-адресою.";
+            return L10n.T("Шаблон має бути абсолютною https-адресою.", "Template must be an absolute https URL.");
         }
 
         return null;

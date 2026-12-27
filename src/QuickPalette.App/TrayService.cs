@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.App;
 
@@ -8,38 +9,40 @@ namespace QuickPalette.App;
 public sealed class TrayService : IDisposable
 {
     private readonly NotifyIcon _icon;
+    private readonly ToolStripMenuItem _showItem;
     private readonly ToolStripMenuItem _manageItem;
     private readonly ToolStripMenuItem _rescanItem;
     private readonly ToolStripMenuItem _autostartItem;
+    private readonly ToolStripMenuItem _exitItem;
 
     public TrayService()
     {
         var menu = new ContextMenuStrip();
 
-        var showItem = new ToolStripMenuItem("Показати");
-        showItem.Font = new Font(showItem.Font, FontStyle.Bold);
-        showItem.Click += (_, _) => ShowRequested?.Invoke();
+        _showItem = new ToolStripMenuItem(L10n.T("Показати", "Show"));
+        _showItem.Font = new Font(_showItem.Font, FontStyle.Bold);
+        _showItem.Click += (_, _) => ShowRequested?.Invoke();
 
-        _manageItem = new ToolStripMenuItem("Керування…") { Enabled = false };
+        _manageItem = new ToolStripMenuItem(L10n.T("Керування…", "Manage…")) { Enabled = false };
         _manageItem.Click += (_, _) => ManageRequested?.Invoke();
 
-        _rescanItem = new ToolStripMenuItem("Пересканувати") { Enabled = false };
+        _rescanItem = new ToolStripMenuItem(L10n.T("Пересканувати", "Rescan")) { Enabled = false };
         _rescanItem.Click += (_, _) => RescanRequested?.Invoke();
 
-        _autostartItem = new ToolStripMenuItem("Автозапуск") { Enabled = false };
+        _autostartItem = new ToolStripMenuItem(L10n.T("Автозапуск", "Autostart")) { Enabled = false };
         _autostartItem.Click += (_, _) => AutostartToggleRequested?.Invoke();
 
-        var exitItem = new ToolStripMenuItem("Вихід");
-        exitItem.Click += (_, _) => ExitRequested?.Invoke();
+        _exitItem = new ToolStripMenuItem(L10n.T("Вихід", "Exit"));
+        _exitItem.Click += (_, _) => ExitRequested?.Invoke();
 
-        menu.Items.Add(showItem);
+        menu.Items.Add(_showItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_manageItem);
         menu.Items.Add(_rescanItem);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_autostartItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(exitItem);
+        menu.Items.Add(_exitItem);
 
         _icon = new NotifyIcon
         {
@@ -70,6 +73,15 @@ public sealed class TrayService : IDisposable
     public void EnableManagement() => _manageItem.Enabled = true;
 
     public void EnableRescan() => _rescanItem.Enabled = true;
+
+    public void ApplyLanguage()
+    {
+        _showItem.Text = L10n.T("Показати", "Show");
+        _manageItem.Text = L10n.T("Керування…", "Manage…");
+        _rescanItem.Text = L10n.T("Пересканувати", "Rescan");
+        _autostartItem.Text = L10n.T("Автозапуск", "Autostart");
+        _exitItem.Text = L10n.T("Вихід", "Exit");
+    }
 
     public void EnableAutostart(bool enabled, bool isChecked)
     {

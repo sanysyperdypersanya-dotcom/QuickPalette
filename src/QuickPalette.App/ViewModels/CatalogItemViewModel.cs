@@ -1,5 +1,6 @@
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Discovery;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.App.ViewModels;
 
@@ -20,7 +21,9 @@ public sealed class CatalogItemViewModel : ObservableObject
 
     public string KindLabel => KindText(Item.Kind);
 
-    public string SourceLabel => CatalogSources.IsDiscovered(Item.Source) ? "скан" : "вручну";
+    public string SourceLabel => CatalogSources.IsDiscovered(Item.Source)
+        ? L10n.T("скан", "scanned")
+        : L10n.T("вручну", "manual");
 
     public bool Enabled
     {
@@ -38,11 +41,11 @@ public sealed class CatalogItemViewModel : ObservableObject
 
     internal static string KindText(ItemKind kind) => kind switch
     {
-        ItemKind.App => "Програма",
-        ItemKind.Project => "Проєкт",
-        ItemKind.Folder => "Папка",
-        ItemKind.Script => "Скрипт",
-        ItemKind.File => "Файл",
+        ItemKind.App => L10n.T("Програма", "App"),
+        ItemKind.Project => L10n.T("Проєкт", "Project"),
+        ItemKind.Folder => L10n.T("Папка", "Folder"),
+        ItemKind.Script => L10n.T("Скрипт", "Script"),
+        ItemKind.File => L10n.T("Файл", "File"),
         _ => kind.ToString(),
     };
 }

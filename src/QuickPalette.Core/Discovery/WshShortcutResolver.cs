@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.Core.Discovery;
 
@@ -8,14 +9,18 @@ public sealed class WshShortcutResolver : IShortcutResolver
     public ShortcutInfo? Resolve(string shortcutPath)
     {
         var type = Type.GetTypeFromProgID("WScript.Shell")
-                   ?? throw new InvalidOperationException("COM-об'єкт WScript.Shell недоступний.");
+                   ?? throw new InvalidOperationException(L10n.T(
+                       "COM-об'єкт WScript.Shell недоступний.",
+                       "The WScript.Shell COM object is unavailable."));
 
         object? shell = null;
         object? shortcut = null;
         try
         {
             shell = Activator.CreateInstance(type)
-                    ?? throw new InvalidOperationException("Не вдалося створити WScript.Shell.");
+                    ?? throw new InvalidOperationException(L10n.T(
+                        "Не вдалося створити WScript.Shell.",
+                        "Could not create WScript.Shell."));
 
             dynamic wsh = shell;
             shortcut = wsh.CreateShortcut(shortcutPath);

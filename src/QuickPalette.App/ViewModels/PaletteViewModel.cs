@@ -1,5 +1,6 @@
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Launching;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Search;
 using QuickPalette.Core.Settings;
 using QuickPalette.Core.Usage;
@@ -93,10 +94,14 @@ public sealed class PaletteViewModel : ObservableObject
 
             if (_items.All(item => item is null || !item.Enabled || string.IsNullOrWhiteSpace(item.Name)))
             {
-                return "Каталог порожній. Додайте програми, проєкти чи скрипти в керуванні (Ctrl+,).";
+                return L10n.T(
+                    "Каталог порожній. Додайте програми, проєкти чи скрипти в керуванні (Ctrl+,).",
+                    "Catalog is empty. Add apps, projects, or scripts in Manager (Ctrl+,).");
             }
 
-            return "Нічого не знайдено. Спробуйте інший запит, перевірте написання або введіть латиницею.";
+            return L10n.T(
+                "Нічого не знайдено. Спробуйте інший запит, перевірте написання або введіть латиницею.",
+                "Nothing found. Try another query, check the spelling, or type in Latin letters.");
         }
     }
 
@@ -191,7 +196,8 @@ public sealed class PaletteViewModel : ObservableObject
         {
             if (!_settings.WebSearch.Enabled)
             {
-                ErrorMessage = "Пошук в інтернеті вимкнено в налаштуваннях.";
+                ErrorMessage = L10n.T("Пошук в інтернеті вимкнено в налаштуваннях.",
+                    "Web search is disabled in settings.");
                 return false;
             }
 
@@ -210,7 +216,7 @@ public sealed class PaletteViewModel : ObservableObject
         if (!result.Success)
         {
             ErrorMessage = string.IsNullOrWhiteSpace(result.Error)
-                ? "Не вдалося виконати дію."
+                ? L10n.T("Не вдалося виконати дію.", "Could not complete the action.")
                 : result.Error;
             return false;
         }

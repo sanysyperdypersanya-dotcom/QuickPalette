@@ -7,6 +7,7 @@ using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Discovery;
 using QuickPalette.Core.Input;
 using QuickPalette.Core.Launching;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Search;
 using QuickPalette.Core.Settings;
 using QuickPalette.Core.Startup;
@@ -21,6 +22,7 @@ public partial class App : System.Windows.Application
     private TrayService? _tray;
     private MainWindow? _window;
     private ThemeService? _theme;
+    private LanguageService? _language;
     private StartupRegistration? _startup;
 
     private CatalogStore? _catalogStore;
@@ -42,18 +44,19 @@ public partial class App : System.Windows.Application
 
         DispatcherUnhandledException += (_, args) =>
         {
-            AppLog.Error("Необроблена помилка інтерфейсу", args.Exception);
+            AppLog.Error("Unhandled UI error", args.Exception);
             args.Handled = true;
             _tray?.ShowBalloon(
                 "QuickPalette",
-                "Сталася помилка. Подробиці в журналі app.log.",
+                L10n.T("Сталася помилка. Подробиці в журналі app.log.",
+                    "An error occurred. See app.log for details."),
                 System.Windows.Forms.ToolTipIcon.Warning);
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
-            AppLog.Error("Необроблена помилка", args.ExceptionObject as Exception);
+            AppLog.Error("Unhandled error", args.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
-            AppLog.Error("Необроблена помилка фонового завдання", args.Exception);
+            AppLog.Error("Unobserved background task error", args.Exception);
             args.SetObserved();
         };
 
@@ -65,18 +68,22 @@ public partial class App : System.Windows.Application
         }
 
         _tray = new TrayService();
-        AppLog.Info("Старт QuickPalette");
+        AppLog.Info("QuickPalette starting");
         var warnings = new List<string>();
+
+        _settingsStore = new SettingsStore();
+        var settingsLoad = _settingsStore.Load();
+        _settings = settingsLoad.Settings;
+
+        _language = new LanguageService(this);
+        _language.Apply(_settings.Language);
+        _tray.ApplyLanguage();
+        AddWarning(warnings, settingsLoad.Warning);
 
         _catalogStore = new CatalogStore();
         var catalogLoad = _catalogStore.Load();
         _catalog = BuiltinCatalog.EnsureDefaults(catalogLoad.Catalog);
         AddWarning(warnings, catalogLoad.Warning);
-
-        _settingsStore = new SettingsStore();
-        var settingsLoad = _settingsStore.Load();
-        _settings = settingsLoad.Settings;
-        AddWarning(warnings, settingsLoad.Warning);
 
         _usageStore = new UsageStore();
         var usageLoad = _usageStore.Load();
@@ -90,7 +97,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex)
         {
-            warnings.Add($"Не вдалося застосувати тему: {ex.Message}");
+            warnings.Add(L10n.F("Не вдалося застосувати тему: {0}", "Could not apply the theme: {0}", ex.Message));
         }
 
         _startup = new StartupRegistration();
@@ -126,17 +133,22 @@ public partial class App : System.Windows.Application
         }
         else
         {
-            warnings.Add($"Недійсна гаряча клавіша «{_settings.Hotkey}»: {parseError} Застосовано {gesture.Format()}.");
+            warnings.Add(L10n.F(
+                "Недійсна гаряча клавіша «{0}»: {1} Застосовано {2}.",
+                "Invalid hotkey “{0}”: {1} Using {2} instead.",
+                _settings.Hotkey, parseError, gesture.Format()));
         }
 
         if (!_hotkey.TryRegister(gesture, out var hotkeyError))
         {
-            warnings.Add(hotkeyError ?? "Не вдалося зареєструвати гарячу клавішу.");
+            warnings.Add(hotkeyError ?? L10n.T(
+                "Не вдалося зареєструвати гарячу клавішу.",
+                "Could not register the hotkey."));
         }
 
         foreach (var warning in warnings)
         {
-            AppLog.Error("Попередження запуску: " + warning);
+            AppLog.Error("Startup warning: " + warning);
         }
 
         ShowWarnings(warnings);
@@ -160,7 +172,7 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        AppLog.Info("Вихід QuickPalette");
+        AppLog.Info("QuickPalette exiting");
         _refreshCts?.Cancel();
         _refreshCts?.Dispose();
         if (_managerWindow is not null)
@@ -196,7 +208,7 @@ public partial class App : System.Windows.Application
         var text = warnings[0];
         if (warnings.Count > 1)
         {
-            text += $" (ще попереджень: {warnings.Count - 1})";
+            text += L10n.F(" (ще попереджень: {0})", " (more warnings: {0})", warnings.Count - 1);
         }
 
         if (text.Length > 250)
@@ -259,7 +271,7 @@ public partial class App : System.Windows.Application
     {
         if (_catalogStore is null)
         {
-            return "Сховище каталогу недоступне.";
+            return L10n.T("Сховище каталогу недоступне.", "Catalog storage is unavailable.");
         }
 
         try
@@ -268,7 +280,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return $"Не вдалося зберегти каталог: {ex.Message}";
+            return L10n.F("Не вдалося зберегти каталог: {0}", "Could not save the catalog: {0}", ex.Message);
         }
 
         _catalog = catalog;
@@ -284,12 +296,12 @@ public partial class App : System.Windows.Application
     {
         if (_hotkey is null || _settingsStore is null)
         {
-            return "Служби налаштувань недоступні.";
+            return L10n.T("Служби налаштувань недоступні.", "Settings services are unavailable.");
         }
 
         if (!HotkeyGesture.TryParse(next.Hotkey, out var gesture, out var parseError))
         {
-            return parseError ?? "Некоректна гаряча комбінація.";
+            return parseError ?? L10n.T("Некоректна гаряча комбінація.", "Invalid hotkey.");
         }
 
         var previousGesture = _hotkey.Current;
@@ -297,7 +309,9 @@ public partial class App : System.Windows.Application
         if (hotkeyChanged && !_hotkey.TryRegister(gesture!, out var hotkeyError))
         {
             // The old hotkey is still registered because HotkeyService attempts the candidate first.
-            return hotkeyError ?? "Не вдалося зареєструвати нову гарячу клавішу.";
+            return hotkeyError ?? L10n.T(
+                "Не вдалося зареєструвати нову гарячу клавішу.",
+                "Could not register the new hotkey.");
         }
 
         try
@@ -318,10 +332,29 @@ public partial class App : System.Windows.Application
                 }
             }
 
-            return $"Не вдалося зберегти налаштування: {ex.Message}";
+            return L10n.F("Не вдалося зберегти налаштування: {0}", "Could not save settings: {0}", ex.Message);
         }
 
+        var previousLanguage = _settings?.Language ?? L10n.CurrentLanguage;
         _settings = next;
+
+        if (previousLanguage != next.Language)
+        {
+            try
+            {
+                _language?.Apply(next.Language);
+                _tray?.ApplyLanguage();
+                _managerViewModel?.RefreshLocalization();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return L10n.F(
+                    "Налаштування збережено, але мову не застосовано: {0}",
+                    "Settings were saved, but the language could not be applied: {0}",
+                    ex.Message);
+            }
+        }
+
         if (_viewModel is not null && _catalog is not null && _usage is not null)
         {
             _viewModel.UpdateData(_catalog.Items, _usage, next);
@@ -333,7 +366,10 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return $"Налаштування збережено, але тему не застосовано: {ex.Message}";
+            return L10n.F(
+                "Налаштування збережено, але тему не застосовано: {0}",
+                "Settings were saved, but the theme could not be applied: {0}",
+                ex.Message);
         }
 
         UpdateTrayAutostart();
@@ -347,14 +383,14 @@ public partial class App : System.Windows.Application
             var count = await RefreshCatalogCoreAsync(announce: false);
             if (count < 0)
             {
-                throw new InvalidOperationException("Сканування скасовано.");
+                throw new InvalidOperationException(L10n.T("Сканування скасовано.", "Scan canceled."));
             }
 
             return count;
         }
         catch (OperationCanceledException)
         {
-            throw new InvalidOperationException("Сканування скасовано.");
+            throw new InvalidOperationException(L10n.T("Сканування скасовано.", "Scan canceled."));
         }
     }
 
@@ -408,14 +444,16 @@ public partial class App : System.Windows.Application
 
             _tray?.ShowBalloon(
                 "QuickPalette",
-                enable ? "Автозапуск увімкнено." : "Автозапуск вимкнено.",
+                enable
+                    ? L10n.T("Автозапуск увімкнено.", "Autostart enabled.")
+                    : L10n.T("Автозапуск вимкнено.", "Autostart disabled."),
                 System.Windows.Forms.ToolTipIcon.Info);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _tray?.ShowBalloon(
                 "QuickPalette",
-                $"Не вдалося змінити автозапуск: {ex.Message}",
+                L10n.F("Не вдалося змінити автозапуск: {0}", "Could not change autostart: {0}", ex.Message),
                 System.Windows.Forms.ToolTipIcon.Warning);
         }
 
@@ -449,10 +487,10 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex)
         {
-            AppLog.Error("Не вдалося оновити каталог", ex);
+            AppLog.Error("Could not refresh catalog", ex);
             _tray?.ShowBalloon(
                 "QuickPalette",
-                $"Не вдалося оновити каталог: {ex.Message}",
+                L10n.F("Не вдалося оновити каталог: {0}", "Could not refresh the catalog: {0}", ex.Message),
                 System.Windows.Forms.ToolTipIcon.Warning);
         }
     }
@@ -490,7 +528,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex) when (IsStorageFailure(ex))
         {
-            storageWarning = $"Не вдалося зберегти каталог: {ex.Message}";
+            storageWarning = L10n.F("Не вдалося зберегти каталог: {0}", "Could not save the catalog: {0}", ex.Message);
         }
 
         if (token.IsCancellationRequested)
@@ -506,7 +544,10 @@ public partial class App : System.Windows.Application
         {
             _tray?.ShowBalloon(
                 "QuickPalette",
-                storageWarning ?? $"Каталог оновлено. Елементів: {refreshed.Items.Count}.",
+                storageWarning ?? L10n.F(
+                    "Каталог оновлено. Елементів: {0}.",
+                    "Catalog updated. Items: {0}.",
+                    refreshed.Items.Count),
                 storageWarning is null
                     ? System.Windows.Forms.ToolTipIcon.Info
                     : System.Windows.Forms.ToolTipIcon.Warning);

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Runtime.InteropServices;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.Core.Discovery;
 
@@ -9,7 +10,9 @@ public sealed class ShellAppsFolderProvider : IPackagedAppProvider
     public IReadOnlyList<PackagedAppInfo> GetApps()
     {
         var shellType = Type.GetTypeFromProgID("Shell.Application")
-                        ?? throw new InvalidOperationException("COM-об'єкт Shell.Application недоступний.");
+                        ?? throw new InvalidOperationException(L10n.T(
+                            "COM-об'єкт Shell.Application недоступний.",
+                            "The Shell.Application COM object is unavailable."));
         object? shell = null;
         object? folder = null;
         object? items = null;
@@ -17,12 +20,16 @@ public sealed class ShellAppsFolderProvider : IPackagedAppProvider
         try
         {
             shell = Activator.CreateInstance(shellType)
-                    ?? throw new InvalidOperationException("Не вдалося створити Shell.Application.");
+                    ?? throw new InvalidOperationException(L10n.T(
+                        "Не вдалося створити Shell.Application.",
+                        "Could not create Shell.Application."));
             dynamic shellObject = shell;
             folder = shellObject.NameSpace("shell:AppsFolder");
             if (folder is null)
             {
-                throw new InvalidOperationException("Не вдалося відкрити shell:AppsFolder.");
+                throw new InvalidOperationException(L10n.T(
+                    "Не вдалося відкрити shell:AppsFolder.",
+                    "Could not open shell:AppsFolder."));
             }
 
             dynamic folderObject = folder;

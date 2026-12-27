@@ -1,5 +1,6 @@
 using QuickPalette.Core;
 using QuickPalette.Core.Catalog;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Settings;
 using QuickPalette.Core.Startup;
 
@@ -56,7 +57,9 @@ public sealed class ManagerViewModel : ObservableObject
         }
     }
 
-    public string AutostartStatus => _autostartEnabled ? "увімкнено" : "вимкнено";
+    public string AutostartStatus => _autostartEnabled
+        ? L10n.T("увімкнено", "enabled")
+        : L10n.T("вимкнено", "disabled");
 
     public string? StatusMessage
     {
@@ -102,7 +105,7 @@ public sealed class ManagerViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            applyError = $"Не вдалося застосувати налаштування: {ex.Message}";
+            applyError = L10n.F("Не вдалося застосувати налаштування: {0}", "Could not apply settings: {0}", ex.Message);
         }
 
         if (!string.IsNullOrWhiteSpace(applyError))
@@ -111,7 +114,7 @@ public sealed class ManagerViewModel : ObservableObject
             return false;
         }
 
-        StatusMessage = "Налаштування збережено.";
+        StatusMessage = L10n.T("Налаштування збережено.", "Settings saved.");
         return true;
     }
 
@@ -123,16 +126,16 @@ public sealed class ManagerViewModel : ObservableObject
         }
 
         ClearMessages();
-        StatusMessage = "Сканування…";
+        StatusMessage = L10n.T("Сканування…", "Scanning…");
         try
         {
             var count = await _rescanAsync();
-            StatusMessage = $"Каталог оновлено. Елементів: {count}.";
+            StatusMessage = L10n.F("Каталог оновлено. Елементів: {0}.", "Catalog updated. Items: {0}.", count);
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            ErrorMessage = $"Не вдалося оновити каталог: {ex.Message}";
+            ErrorMessage = L10n.F("Не вдалося оновити каталог: {0}", "Could not refresh the catalog: {0}", ex.Message);
             return false;
         }
     }
@@ -152,14 +155,16 @@ public sealed class ManagerViewModel : ObservableObject
             }
 
             AutostartEnabled = _startup.IsEnabled;
-            StatusMessage = AutostartEnabled ? "Автозапуск увімкнено." : "Автозапуск вимкнено.";
+            StatusMessage = AutostartEnabled
+                ? L10n.T("Автозапуск увімкнено.", "Autostart enabled.")
+                : L10n.T("Автозапуск вимкнено.", "Autostart disabled.");
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             OnPropertyChanged(nameof(AutostartEnabled));
             OnPropertyChanged(nameof(AutostartStatus));
-            ErrorMessage = $"Не вдалося змінити автозапуск: {ex.Message}";
+            ErrorMessage = L10n.F("Не вдалося змінити автозапуск: {0}", "Could not change autostart: {0}", ex.Message);
             return false;
         }
     }
@@ -169,9 +174,17 @@ public sealed class ManagerViewModel : ObservableObject
         AutostartEnabled = ReadAutostart();
     }
 
-    public void OpenDataFolder() => OpenDirectory(AppPaths.DataDirectory, "даних");
+    public void OpenDataFolder() => OpenDirectory(AppPaths.DataDirectory, L10n.T("даних", "data"));
 
-    public void OpenLogFolder() => OpenDirectory(AppPaths.LogDirectory, "журналів");
+    public void OpenLogFolder() => OpenDirectory(AppPaths.LogDirectory, L10n.T("журналів", "logs"));
+
+    /// <summary>Re-raises localized labels after the UI language changes.</summary>
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(AutostartStatus));
+        Settings.RefreshLocalization();
+        Catalog.RefreshLocalization();
+    }
 
     public void ClearMessages()
     {
@@ -185,11 +198,11 @@ public sealed class ManagerViewModel : ObservableObject
         try
         {
             _openDirectory(path);
-            StatusMessage = $"Відкрито теку {label}.";
+            StatusMessage = L10n.F("Відкрито теку {0}.", "Opened the {0} folder.", label);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            ErrorMessage = $"Не вдалося відкрити теку {label}: {ex.Message}";
+            ErrorMessage = L10n.F("Не вдалося відкрити теку {0}: {1}", "Could not open the {0} folder: {1}", label, ex.Message);
         }
     }
 
@@ -201,7 +214,10 @@ public sealed class ManagerViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            ErrorMessage = $"Не вдалося прочитати стан автозапуску: {ex.Message}";
+            ErrorMessage = L10n.F(
+                "Не вдалося прочитати стан автозапуску: {0}",
+                "Could not read autostart status: {0}",
+                ex.Message);
             return false;
         }
     }

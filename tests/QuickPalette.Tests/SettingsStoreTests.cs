@@ -1,5 +1,6 @@
 using System.IO;
 using QuickPalette.Core.Catalog;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Settings;
 using QuickPalette.Tests.TestSupport;
 
@@ -18,6 +19,7 @@ public class SettingsStoreTests
         Assert.Null(result.Warning);
         Assert.Equal("Ctrl+Alt+Space", result.Settings.Hotkey);
         Assert.Equal(ThemeMode.System, result.Settings.Theme);
+        Assert.Equal(AppLanguage.Ukrainian, result.Settings.Language);
         Assert.True(result.Settings.ScanStartMenu);
         Assert.Empty(result.Settings.ScanRoots);
         Assert.False(result.Settings.WebSearch.Enabled);
@@ -33,6 +35,7 @@ public class SettingsStoreTests
         {
             Hotkey = "Ctrl+Shift+Space",
             Theme = ThemeMode.Dark,
+            Language = AppLanguage.English,
             ScanStartMenu = false,
             ScanRoots =
             [
@@ -56,6 +59,7 @@ public class SettingsStoreTests
 
         Assert.Equal("Ctrl+Shift+Space", loaded.Hotkey);
         Assert.Equal(ThemeMode.Dark, loaded.Theme);
+        Assert.Equal(AppLanguage.English, loaded.Language);
         Assert.False(loaded.ScanStartMenu);
         var root = Assert.Single(loaded.ScanRoots);
         Assert.Equal(@"D:\Code", root.Path);

@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Launching;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Settings;
 using QuickPalette.Core.Usage;
 
@@ -37,7 +38,7 @@ public sealed class LaunchService : ILauncher
     {
         if (item is null)
         {
-            return LaunchResult.Fail("Не вказано елемент для запуску.");
+            return LaunchResult.Fail(L10n.T("Не вказано елемент для запуску.", "No item specified to launch."));
         }
 
         LaunchSpec spec;
@@ -63,7 +64,7 @@ public sealed class LaunchService : ILauncher
         catch (Exception ex) when (IsLaunchFailure(ex))
         {
             var name = string.IsNullOrWhiteSpace(item.Name) ? item.Target : item.Name;
-            return LaunchResult.Fail($"Не вдалося запустити «{name}»: {ex.Message}");
+            return LaunchResult.Fail(L10n.F("Не вдалося запустити «{0}»: {1}", "Could not launch “{0}”: {1}", name, ex.Message));
         }
 
         RecordUsage(item);
@@ -74,12 +75,13 @@ public sealed class LaunchService : ILauncher
     {
         if (settings is null)
         {
-            return LaunchResult.Fail("Налаштування пошуку відсутні.");
+            return LaunchResult.Fail(L10n.T("Налаштування пошуку відсутні.", "Search settings are missing."));
         }
 
         if (!settings.Enabled)
         {
-            return LaunchResult.Fail("Пошук в інтернеті вимкнено в налаштуваннях.");
+            return LaunchResult.Fail(L10n.T("Пошук в інтернеті вимкнено в налаштуваннях.",
+                "Web search is disabled in settings."));
         }
 
         string url;
@@ -98,7 +100,7 @@ public sealed class LaunchService : ILauncher
         }
         catch (Exception ex) when (IsLaunchFailure(ex))
         {
-            return LaunchResult.Fail($"Не вдалося відкрити браузер: {ex.Message}");
+            return LaunchResult.Fail(L10n.F("Не вдалося відкрити браузер: {0}", "Could not open the browser: {0}", ex.Message));
         }
 
         return LaunchResult.Ok();
@@ -108,28 +110,36 @@ public sealed class LaunchService : ILauncher
     {
         if (!string.IsNullOrWhiteSpace(spec.WorkingDirectory) && !Directory.Exists(spec.WorkingDirectory))
         {
-            return $"Робочу папку не знайдено: {spec.WorkingDirectory}";
+            return L10n.F("Робочу папку не знайдено: {0}", "Working folder not found: {0}", spec.WorkingDirectory);
         }
 
         var target = item.Target.Trim();
         switch (item.Kind)
         {
             case ItemKind.Folder:
-                return Directory.Exists(target) ? null : $"Папку не знайдено: {target}";
+                return Directory.Exists(target)
+                    ? null
+                    : L10n.F("Папку не знайдено: {0}", "Folder not found: {0}", target);
 
             case ItemKind.Project:
-                return Directory.Exists(target) ? null : $"Папку проєкту не знайдено: {target}";
+                return Directory.Exists(target)
+                    ? null
+                    : L10n.F("Папку проєкту не знайдено: {0}", "Project folder not found: {0}", target);
 
             case ItemKind.Script:
-                return File.Exists(target) ? null : $"Скрипт не знайдено: {target}";
+                return File.Exists(target)
+                    ? null
+                    : L10n.F("Скрипт не знайдено: {0}", "Script not found: {0}", target);
 
             case ItemKind.File:
-                return File.Exists(target) ? null : $"Файл не знайдено: {target}";
+                return File.Exists(target)
+                    ? null
+                    : L10n.F("Файл не знайдено: {0}", "File not found: {0}", target);
 
             case ItemKind.App:
                 if (Path.IsPathRooted(target) && !File.Exists(target) && !Directory.Exists(target))
                 {
-                    return $"Програму не знайдено: {target}";
+                    return L10n.F("Програму не знайдено: {0}", "Application not found: {0}", target);
                 }
 
                 return null;

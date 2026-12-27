@@ -1,4 +1,5 @@
 using QuickPalette.Core.Catalog;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Settings;
 
 namespace QuickPalette.App.ViewModels;
@@ -43,27 +44,27 @@ public sealed class PaletteRow
             "Google" => "Google",
             "Bing" => "Bing",
             "DuckDuckGo" => "DuckDuckGo",
-            "Custom" => "власний пошук",
+            "Custom" => L10n.T("власний пошук", "custom search"),
             _ => settings.Provider,
         };
 
         return new PaletteRow
         {
             WebQuery = query,
-            Title = $"Знайти в інтернеті: «{query}»",
-            Subtitle = $"{provider} · браузер за замовчуванням",
-            KindLabel = "інтернет",
+            Title = L10n.F("Знайти в інтернеті: «{0}»", "Search the web: “{0}”", query),
+            Subtitle = L10n.F("{0} · браузер за замовчуванням", "{0} · default browser", provider),
+            KindLabel = L10n.T("інтернет", "web"),
             Glyph = "\uE774",
         };
     }
 
     private static string KindLabelFor(ItemKind kind) => kind switch
     {
-        ItemKind.App => "програма",
-        ItemKind.Project => "проєкт",
-        ItemKind.Folder => "папка",
-        ItemKind.Script => "скрипт",
-        ItemKind.File => "файл",
+        ItemKind.App => L10n.T("програма", "app"),
+        ItemKind.Project => L10n.T("проєкт", "project"),
+        ItemKind.Folder => L10n.T("папка", "folder"),
+        ItemKind.Script => L10n.T("скрипт", "script"),
+        ItemKind.File => L10n.T("файл", "file"),
         _ => string.Empty,
     };
 

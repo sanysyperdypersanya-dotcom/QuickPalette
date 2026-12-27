@@ -1,4 +1,5 @@
 using QuickPalette.Core.Launching;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.Core.Launching;
 
@@ -10,19 +11,23 @@ public static class ScriptCommandBuilder
         var path = (scriptPath ?? string.Empty).Trim();
         if (path.Length == 0)
         {
-            throw new LaunchException("Не вказано шлях до скрипту.");
+            throw new LaunchException(L10n.T("Не вказано шлях до скрипту.", "No script path specified."));
         }
 
         var extension = Path.GetExtension(path).ToLowerInvariant();
         if (extension.Length == 0)
         {
-            throw new LaunchException("Скрипт має мати розширення .ps1, .cmd, .bat, .py або .js.");
+            throw new LaunchException(L10n.T(
+                "Скрипт має мати розширення .ps1, .cmd, .bat, .py або .js.",
+                "Script must have a .ps1, .cmd, .bat, .py, or .js extension."));
         }
 
         if (extension is not (".ps1" or ".cmd" or ".bat" or ".py" or ".js"))
         {
-            throw new LaunchException(
-                $"Непідтримуваний тип скрипту «{extension}». Підтримуються .ps1, .cmd, .bat, .py, .js.");
+            throw new LaunchException(L10n.F(
+                "Непідтримуваний тип скрипту «{0}». Підтримуються .ps1, .cmd, .bat, .py, .js.",
+                "Unsupported script type “{0}”. Supported: .ps1, .cmd, .bat, .py, .js.",
+                extension));
         }
 
         var workingDirectory = Path.GetDirectoryName(path);
@@ -66,7 +71,10 @@ public static class ScriptCommandBuilder
                 break;
 
             default:
-                throw new LaunchException($"Непідтримуваний тип скрипту «{extension}».");
+                throw new LaunchException(L10n.F(
+                    "Непідтримуваний тип скрипту «{0}».",
+                    "Unsupported script type “{0}”.",
+                    extension));
         }
 
         return new LaunchSpec(

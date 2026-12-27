@@ -1,3 +1,5 @@
+using QuickPalette.Core.Localization;
+
 namespace QuickPalette.Core.Catalog;
 
 /// <summary>Built-in entries that are always available even with an empty catalog.</summary>
@@ -23,9 +25,9 @@ public static class BuiltinCatalog
         {
             Id = ExplorerId,
             Kind = ItemKind.App,
-            Name = "Провідник",
-            Aliases = ["explorer", "файли", "папки", "files", "folder"],
-            Keywords = ["windows", "explorer", "провідник"],
+            Name = L10n.T("Провідник", "File Explorer"),
+            Aliases = ["explorer", "файли", "папки", "files", "folder", "file explorer", "провідник"],
+            Keywords = ["windows", "explorer", "провідник", "файли", "files"],
             Target = "shell:MyComputerFolder",
             Source = ExplorerSource,
             Enabled = true,

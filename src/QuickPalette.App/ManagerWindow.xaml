@@ -1,7 +1,7 @@
 <Window x:Class="QuickPalette.App.ManagerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="QuickPalette — Керування"
+        Title="{DynamicResource UiManagerWindowTitle}"
         Icon="Assets/QuickPalette.ico"
         Width="1020" Height="740" MinWidth="900" MinHeight="620"
         WindowStartupLocation="CenterScreen"
@@ -368,15 +368,15 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="2,0,2,10">
-            <TextBlock Text="Керування QuickPalette" FontSize="22" FontWeight="SemiBold" />
-            <TextBlock Text="Каталог, джерела сканування та загальні налаштування. Зміни набувають чинності після збереження."
+            <TextBlock Text="{DynamicResource UiManagerHeading}" FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="{DynamicResource UiManagerSubheading}"
                        Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Margin="0,3,0,0" />
         </StackPanel>
 
         <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="0"
                     Foreground="{DynamicResource TextPrimaryBrush}">
-            <!-- КАТАЛОГ -->
-            <TabItem Header="Каталог">
+            <!-- CATALOG -->
+            <TabItem Header="{DynamicResource UiTabCatalog}">
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -391,10 +391,10 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                <Button Content="Новий" Click="OnNewItem" />
-                                <Button Content="Видалити" Click="OnDeleteSelectedItem" Margin="8,0,0,0"
+                                <Button Content="{DynamicResource UiCatalogNew}" Click="OnNewItem" />
+                                <Button Content="{DynamicResource UiCatalogDelete}" Click="OnDeleteSelectedItem" Margin="8,0,0,0"
                                         IsEnabled="{Binding CanDelete}" />
-                                <TextBlock Text="{Binding Items.Count, StringFormat=Елементів: {0}}"
+                                <TextBlock Text="{Binding ItemsCountText}"
                                            Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
                                            VerticalAlignment="Center" Margin="12,0,0,0" />
                             </StackPanel>
@@ -413,7 +413,7 @@
                                             </Grid.ColumnDefinitions>
                                             <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=TwoWay}"
                                                       VerticalAlignment="Center" Margin="0,0,9,0"
-                                                      ToolTip="Увімкнути або вимкнути елемент" />
+                                                      ToolTip="{DynamicResource UiCatalogToggleTooltip}" />
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="{Binding Name}" FontSize="13.5"
                                                            Foreground="{DynamicResource TextPrimaryBrush}"
@@ -437,10 +437,10 @@
                             </Grid.RowDefinitions>
                             <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
                                 <StackPanel IsEnabled="{Binding IsEditorActive}">
-                                    <TextBlock Text="Редактор елемента" Style="{StaticResource SectionTitle}" />
+                                    <TextBlock Text="{DynamicResource UiEditorTitle}" Style="{StaticResource SectionTitle}" />
                                     <TextBlock Text="{Binding SourceText}" Style="{StaticResource HintText}" Margin="0,0,0,4" />
 
-                                    <TextBlock Text="Назва *" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{DynamicResource UiFieldName}" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                                     <Grid Margin="0,0,0,0">
@@ -450,14 +450,14 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
-                                            <TextBlock Text="Тип" Style="{StaticResource FieldLabel}" />
+                                            <TextBlock Text="{DynamicResource UiFieldKind}" Style="{StaticResource FieldLabel}" />
                                             <ComboBox ItemsSource="{Binding KindOptions}"
                                                       DisplayMemberPath="Label" SelectedValuePath="Value"
                                                       SelectedValue="{Binding Kind, Mode=TwoWay}" />
                                         </StackPanel>
                                     </Grid>
 
-                                    <TextBlock Text="Ціль (шлях до файлу, папки, .exe, .lnk, AppUserModelID або shell:…) *"
+                                    <TextBlock Text="{DynamicResource UiFieldTarget}"
                                                Style="{StaticResource FieldLabel}" />
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -465,38 +465,38 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBox Grid.Column="0" Text="{Binding Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                        <Button Grid.Column="1" Content="Огляд…" Click="OnBrowseTarget" Margin="6,0,0,0" />
+                                        <Button Grid.Column="1" Content="{DynamicResource UiBrowse}" Click="OnBrowseTarget" Margin="6,0,0,0" />
                                     </Grid>
 
-                                    <TextBlock Text="Аргументи" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{DynamicResource UiFieldArguments}" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding Arguments, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                                    <TextBlock Text="Робоча тека (необов'язково)" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{DynamicResource UiFieldWorkingDirectory}" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding WorkingDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                                     <StackPanel Visibility="{Binding IsProject, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="Спосіб відкриття проєкту" Style="{StaticResource FieldLabel}" />
+                                        <TextBlock Text="{DynamicResource UiFieldProjectOpener}" Style="{StaticResource FieldLabel}" />
                                         <ComboBox ItemsSource="{Binding OpenerOptions}"
                                                   DisplayMemberPath="Label" SelectedValuePath="Value"
                                                   SelectedValue="{Binding OpenerKind, Mode=TwoWay}" />
                                         <StackPanel Visibility="{Binding IsCustomOpener, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="Власна команда з {path} *" Style="{StaticResource FieldLabel}" />
+                                            <TextBlock Text="{DynamicResource UiFieldCustomCommand}" Style="{StaticResource FieldLabel}" />
                                             <TextBox Text="{Binding CustomTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     ToolTip="Наприклад: code.cmd &quot;{path}&quot; або wt.exe -d &quot;{path}&quot;" />
-                                            <TextBlock Text="Приклад: code.cmd &quot;{path}&quot;. Шлях підставляється у кожне входження {path}." Style="{StaticResource HintText}" />
+                                                     ToolTip="{DynamicResource UiCustomCommandTooltip}" />
+                                            <TextBlock Text="{DynamicResource UiCustomCommandHint}" Style="{StaticResource HintText}" />
                                         </StackPanel>
                                     </StackPanel>
 
                                     <StackPanel Visibility="{Binding IsScript, Converter={StaticResource BoolToVis}}">
-                                        <CheckBox Content="Показувати вікно консолі під час запуску"
+                                        <CheckBox Content="{DynamicResource UiScriptConsoleCheckbox}"
                                                   IsChecked="{Binding RunInConsole, Mode=TwoWay}" Margin="0,10,0,0" />
-                                        <TextBlock Text="Якщо зняти прапорець, скрипт виконуватиметься приховано без вікна консолі." Style="{StaticResource HintText}" />
+                                        <TextBlock Text="{DynamicResource UiScriptConsoleHint}" Style="{StaticResource HintText}" />
                                     </StackPanel>
 
-                                    <TextBlock Text="Псевдоніми (через кому або крапку з комою)" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{DynamicResource UiFieldAliases}" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding AliasesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                                    <TextBlock Text="Ключові слова (через кому або крапку з комою)" Style="{StaticResource FieldLabel}" />
+                                    <TextBlock Text="{DynamicResource UiFieldKeywords}" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding KeywordsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                                     <Border Background="{DynamicResource ErrorBackgroundBrush}" CornerRadius="6"
@@ -508,7 +508,7 @@
                                 </StackPanel>
                             </ScrollViewer>
                             <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-                                <Button Content="Зберегти елемент" Style="{StaticResource PrimaryButton}"
+                                <Button Content="{DynamicResource UiSaveItem}" Style="{StaticResource PrimaryButton}"
                                         Click="OnSaveItem" IsEnabled="{Binding IsEditorActive}" />
                             </StackPanel>
                         </Grid>
@@ -516,8 +516,8 @@
                 </Border>
             </TabItem>
 
-            <!-- ДЖЕРЕЛА -->
-            <TabItem Header="Джерела">
+            <!-- SOURCES -->
+            <TabItem Header="{DynamicResource UiTabSources}">
                 <Border Style="{StaticResource CardBorder}">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -527,16 +527,16 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock Text="Автоматичне виявлення" Style="{StaticResource SectionTitle}" />
-                            <CheckBox Content="Сканувати меню «Пуск» і застосунки Microsoft Store (packaged apps)"
+                            <TextBlock Text="{DynamicResource UiDiscoverySection}" Style="{StaticResource SectionTitle}" />
+                            <CheckBox Content="{DynamicResource UiScanStartMenu}"
                                       IsChecked="{Binding Settings.ScanStartMenu, Mode=TwoWay}" />
-                            <TextBlock Text="Сканери шукають проєкти й скрипти в доданих теках, зображення й документи (.png, .jpg, .docx, .xlsx, .pdf, .txt тощо) — у «Документах», «Робочому столі», «Завантаженнях», «Зображеннях» і доданих теках, а також застосунки в меню «Пуск» і shell:AppsFolder. Ручні елементи та перемикачі «вимкнено» зберігаються під час пересканування."
+                            <TextBlock Text="{DynamicResource UiDiscoveryHint}"
                                        Style="{StaticResource HintText}" Margin="0,6,0,0" />
                         </StackPanel>
 
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
                             <StackPanel>
-                                <TextBlock Text="Теки для сканування" Style="{StaticResource SectionTitle}" Margin="0,6,0,4" />
+                                <TextBlock Text="{DynamicResource UiScanFoldersSection}" Style="{StaticResource SectionTitle}" Margin="0,6,0,4" />
                                 <ItemsControl ItemsSource="{Binding Settings.ScanRoots}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -553,49 +553,60 @@
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
                                                         <TextBox Grid.Column="0" Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                                 ToolTip="Тека для сканування" />
-                                                        <Button Grid.Column="1" Content="Огляд…" Click="OnBrowseScanRoot" Margin="6,0,0,0" />
+                                                                 ToolTip="{DynamicResource UiScanFolderTooltip}" />
+                                                        <Button Grid.Column="1" Content="{DynamicResource UiBrowse}" Click="OnBrowseScanRoot" Margin="6,0,0,0" />
                                                         <TextBox Grid.Column="2" Text="{Binding DepthText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                                 Margin="8,0,0,0" ToolTip="Глибина сканування: 0–6" />
+                                                                 Margin="8,0,0,0" ToolTip="{DynamicResource UiScanDepthTooltip}" />
                                                         <ComboBox Grid.Column="3" ItemsSource="{Binding OpenerOptions}"
                                                                   DisplayMemberPath="Label" SelectedValuePath="Value"
                                                                   SelectedValue="{Binding OpenerKind, Mode=TwoWay}" Margin="8,0,0,0" />
-                                                        <Button Grid.Column="4" Content="Вилучити" Click="OnRemoveScanRoot" Margin="8,0,0,0" />
+                                                        <Button Grid.Column="4" Content="{DynamicResource UiRemove}" Click="OnRemoveScanRoot" Margin="8,0,0,0" />
                                                     </Grid>
                                                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
                                                                 Visibility="{Binding IsCustomOpener, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="Власна команда відкриття проєктів:" Foreground="{DynamicResource TextMutedBrush}"
+                                                        <TextBlock Text="{DynamicResource UiCustomProjectOpenerLabel}" Foreground="{DynamicResource TextMutedBrush}"
                                                                    VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0" />
                                                         <TextBox Width="420" Text="{Binding CustomTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                                 ToolTip="Наприклад: code.cmd &quot;{path}&quot;" />
+                                                                 ToolTip="{DynamicResource UiCustomProjectOpenerTooltip}" />
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Button Content="Додати теку" Click="OnAddScanRoot" HorizontalAlignment="Left" Margin="0,2,0,0" />
-                                <TextBlock Text="Порядок полів теки: шлях, глибина (0–6), спосіб відкриття проєктів. Якщо тека порожня або глибина поза межами, збереження буде відхилено."
+                                <Button Content="{DynamicResource UiAddFolder}" Click="OnAddScanRoot" HorizontalAlignment="Left" Margin="0,2,0,0" />
+                                <TextBlock Text="{DynamicResource UiScanFieldsHint}"
                                            Style="{StaticResource HintText}" />
                             </StackPanel>
                         </ScrollViewer>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                            <Button Content="Зберегти налаштування" Click="OnSaveSettings" />
-                            <Button Content="Зберегти й пересканувати" Style="{StaticResource PrimaryButton}"
+                            <Button Content="{DynamicResource UiSaveSettings}" Click="OnSaveSettings" />
+                            <Button Content="{DynamicResource UiSaveAndRescan}" Style="{StaticResource PrimaryButton}"
                                     Click="OnSaveAndRescan" Margin="8,0,0,0" />
                         </StackPanel>
                     </Grid>
                 </Border>
             </TabItem>
 
-            <!-- ЗАГАЛЬНІ -->
-            <TabItem Header="Загальні">
+            <!-- GENERAL -->
+            <TabItem Header="{DynamicResource UiTabGeneral}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
                     <StackPanel>
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="Гаряча клавіша" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="{DynamicResource UiLanguageSection}" Style="{StaticResource SectionTitle}" />
+                                <ComboBox Width="310" HorizontalAlignment="Left"
+                                          ItemsSource="{Binding Settings.LanguageOptions}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Value"
+                                          SelectedValue="{Binding Settings.Language, Mode=TwoWay}" />
+                                <TextBlock Text="{DynamicResource UiLanguageHint}" Style="{StaticResource HintText}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource UiHotkeySection}" Style="{StaticResource SectionTitle}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="260" />
@@ -606,33 +617,33 @@
                                              Text="{Binding Settings.Hotkey, Mode=OneWay}"
                                              IsReadOnly="True" FontWeight="SemiBold" FontSize="14"
                                              Padding="10,7" PreviewKeyDown="OnHotkeyPreviewKeyDown"
-                                             ToolTip="Клацніть і натисніть нову комбінацію" />
-                                    <Button Grid.Column="1" Content="Скинути" Click="OnResetHotkey" Margin="8,0,0,0" />
+                                             ToolTip="{DynamicResource UiHotkeyTooltip}" />
+                                    <Button Grid.Column="1" Content="{DynamicResource UiReset}" Click="OnResetHotkey" Margin="8,0,0,0" />
                                 </Grid>
                                 <TextBlock x:Name="HotkeyCaptureHint"
-                                           Text="Клацніть поле й натисніть комбінацію з Ctrl, Alt, Shift або Win та основною клавішею. Зміна застосовується кнопкою «Зберегти налаштування»."
+                                           Text="{DynamicResource UiHotkeyHint}"
                                            Style="{StaticResource HintText}" />
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="Автозапуск" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="{DynamicResource UiAutostartSection}" Style="{StaticResource SectionTitle}" />
                                 <CheckBox x:Name="AutostartBox"
-                                          Content="Запускати QuickPalette під час входу в Windows"
+                                          Content="{DynamicResource UiAutostartCheckbox}"
                                           IsChecked="{Binding AutostartEnabled, Mode=OneWay}"
                                           Click="OnAutostartClick" />
                                 <TextBlock Style="{StaticResource HintText}">
-                                    <Run Text="Стан: " />
+                                    <Run Text="{DynamicResource UiAutostartStatusLabel}" />
                                     <Run Text="{Binding AutostartStatus, Mode=OneWay}" />
-                                    <Run Text=". Використовується значення QuickPalette у HKCU\Software\Microsoft\Windows\CurrentVersion\Run з параметром --background." />
+                                    <Run Text="{DynamicResource UiAutostartHint}" />
                                 </TextBlock>
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="Оформлення" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="{DynamicResource UiAppearanceSection}" Style="{StaticResource SectionTitle}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="310" />
@@ -642,16 +653,16 @@
                                               DisplayMemberPath="Label" SelectedValuePath="Value"
                                               SelectedValue="{Binding Settings.Theme, Mode=TwoWay}" />
                                 </Grid>
-                                <TextBlock Text="Системна тема враховує світлу або темну тему Windows. Кольорові теми (Аква, Захід сонця, Ліс, Троянда) змінюють фон і акценти палітри та вікна керування. Вибір зберігається." Style="{StaticResource HintText}" />
+                                <TextBlock Text="{DynamicResource UiAppearanceHint}" Style="{StaticResource HintText}" />
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="Пошук в інтернеті" Style="{StaticResource SectionTitle}" />
-                                <CheckBox Content="Увімкнути пошук в інтернеті (типово вимкнено)"
+                                <TextBlock Text="{DynamicResource UiWebSearchSection}" Style="{StaticResource SectionTitle}" />
+                                <CheckBox Content="{DynamicResource UiEnableWebSearch}"
                                           IsChecked="{Binding Settings.WebSearchEnabled, Mode=TwoWay}" />
-                                <TextBlock Text="Коли вимкнено, у палітрі немає жодного інтернет-рядка й жодних URL-запитів. Коли увімкнено, запит відкривається лише у браузері за замовчуванням після явного вибору інтернет-рядка; вбудованого HTTP-клієнта немає."
+                                <TextBlock Text="{DynamicResource UiWebSearchHint}"
                                            Style="{StaticResource HintText}" />
                                 <Grid Margin="0,6,0,0">
                                     <Grid.ColumnDefinitions>
@@ -660,39 +671,39 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Постачальник" Style="{StaticResource FieldLabel}" Margin="0,0,0,3" />
+                                        <TextBlock Text="{DynamicResource UiProvider}" Style="{StaticResource FieldLabel}" Margin="0,0,0,3" />
                                         <ComboBox ItemsSource="{Binding Settings.WebProviderOptions}"
                                                   DisplayMemberPath="Label" SelectedValuePath="Value"
                                                   SelectedValue="{Binding Settings.WebProvider, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2"
                                                 Visibility="{Binding Settings.IsCustomWebProvider, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="Власний https-шаблон із {query} *" Style="{StaticResource FieldLabel}" Margin="0,0,0,3" />
+                                        <TextBlock Text="{DynamicResource UiCustomWebTemplate}" Style="{StaticResource FieldLabel}" Margin="0,0,0,3" />
                                         <TextBox Text="{Binding Settings.WebCustomTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                  ToolTip="https://example.com/search?q={query}" />
                                     </StackPanel>
                                 </Grid>
-                                <TextBlock Text="Власний шаблон має бути абсолютною https-адресою з літералом {query}. Запит кодується як UTF-8." Style="{StaticResource HintText}" />
+                                <TextBlock Text="{DynamicResource UiWebTemplateHint}" Style="{StaticResource HintText}" />
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock Text="Дані та журнали" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Text="Тека даних" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Text="{DynamicResource UiDataLogsSection}" Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="{DynamicResource UiDataFolder}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
                                 <TextBlock Text="{Binding DataDirectory}" Foreground="{DynamicResource TextPrimaryBrush}"
                                            TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,2,0,8" />
-                                <TextBlock Text="Тека журналів" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Text="{DynamicResource UiLogsFolder}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
                                 <TextBlock Text="{Binding LogDirectory}" Foreground="{DynamicResource TextPrimaryBrush}"
                                            TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas" FontSize="12" Margin="0,2,0,8" />
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="Відкрити теку даних" Click="OnOpenDataFolder" />
-                                    <Button Content="Відкрити журнали" Click="OnOpenLogsFolder" Margin="8,0,0,0" />
+                                    <Button Content="{DynamicResource UiOpenDataFolder}" Click="OnOpenDataFolder" />
+                                    <Button Content="{DynamicResource UiOpenLogsFolder}" Click="OnOpenLogsFolder" Margin="8,0,0,0" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <Button Content="Зберегти налаштування" Style="{StaticResource PrimaryButton}"
+                        <Button Content="{DynamicResource UiSaveSettings}" Style="{StaticResource PrimaryButton}"
                                 Click="OnSaveSettings" HorizontalAlignment="Right" />
                     </StackPanel>
                 </ScrollViewer>

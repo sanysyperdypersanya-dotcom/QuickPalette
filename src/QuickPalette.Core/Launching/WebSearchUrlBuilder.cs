@@ -1,4 +1,5 @@
 using QuickPalette.Core.Launching;
+using QuickPalette.Core.Localization;
 using QuickPalette.Core.Settings;
 
 namespace QuickPalette.Core.Launching;
@@ -17,7 +18,7 @@ public static class WebSearchUrlBuilder
         var text = (query ?? string.Empty).Trim();
         if (text.Length == 0)
         {
-            throw new LaunchException("Порожній пошуковий запит.");
+            throw new LaunchException(L10n.T("Порожній пошуковий запит.", "Empty search query."));
         }
 
         var provider = (settings.Provider ?? string.Empty).Trim();
@@ -43,7 +44,10 @@ public static class WebSearchUrlBuilder
 
                 break;
             default:
-                throw new LaunchException($"Невідомий постачальник пошуку: {settings.Provider}.");
+                throw new LaunchException(L10n.F(
+                    "Невідомий постачальник пошуку: {0}.",
+                    "Unknown search provider: {0}.",
+                    settings.Provider));
         }
 
         return template.Replace("{query}", Uri.EscapeDataString(text), StringComparison.Ordinal);

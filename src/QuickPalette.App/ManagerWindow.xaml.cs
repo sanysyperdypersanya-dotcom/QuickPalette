@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using QuickPalette.App.ViewModels;
 using QuickPalette.Core.Input;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.App;
 
@@ -34,7 +35,9 @@ public partial class ManagerWindow : Window
             case Core.Catalog.ItemKind.Folder:
             case Core.Catalog.ItemKind.Project:
             {
-                var selected = PickFolder(catalog.Kind == Core.Catalog.ItemKind.Project ? "Виберіть теку проєкту" : "Виберіть папку");
+                var selected = PickFolder(catalog.Kind == Core.Catalog.ItemKind.Project
+                    ? L10n.T("Виберіть теку проєкту", "Choose the project folder")
+                    : L10n.T("Виберіть папку", "Choose a folder"));
                 if (selected is not null)
                 {
                     catalog.Target = selected;
@@ -46,12 +49,22 @@ public partial class ManagerWindow : Window
             case Core.Catalog.ItemKind.File:
             case Core.Catalog.ItemKind.Script:
             {
+                var isFile = catalog.Kind == Core.Catalog.ItemKind.File;
+                var allFiles = L10n.T("Усі файли", "All files");
                 var dialog = new Microsoft.Win32.OpenFileDialog
                 {
-                    Title = catalog.Kind == Core.Catalog.ItemKind.File ? "Виберіть файл" : "Виберіть скрипт",
-                    Filter = catalog.Kind == Core.Catalog.ItemKind.File
-                        ? "Зображення та документи|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.doc;*.docx;*.xls;*.xlsx;*.ppt;*.pptx;*.pdf;*.txt;*.rtf;*.csv;*.md;*.one|Усі файли|*.*"
-                        : "Скрипти|*.ps1;*.cmd;*.bat;*.py;*.js|Усі файли|*.*",
+                    Title = isFile
+                        ? L10n.T("Виберіть файл", "Choose a file")
+                        : L10n.T("Виберіть скрипт", "Choose a script"),
+                    Filter = isFile
+                        ? L10n.T(
+                            "Зображення та документи|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.doc;*.docx;*.xls;*.xlsx;*.ppt;*.pptx;*.pdf;*.txt;*.rtf;*.csv;*.md;*.one",
+                            "Images and documents|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp;*.svg;*.doc;*.docx;*.xls;*.xlsx;*.ppt;*.pptx;*.pdf;*.txt;*.rtf;*.csv;*.md;*.one")
+                          + $"|{allFiles}|*.*"
+                        : L10n.T(
+                            "Скрипти|*.ps1;*.cmd;*.bat;*.py;*.js",
+                            "Scripts|*.ps1;*.cmd;*.bat;*.py;*.js")
+                          + $"|{allFiles}|*.*",
                     CheckFileExists = true,
                 };
                 if (dialog.ShowDialog(this) == true)
@@ -70,8 +83,10 @@ public partial class ManagerWindow : Window
             {
                 var dialog = new Microsoft.Win32.OpenFileDialog
                 {
-                    Title = "Виберіть програму",
-                    Filter = "Програми|*.exe;*.lnk;*.bat;*.cmd;*.com|Усі файли|*.*",
+                    Title = L10n.T("Виберіть програму", "Choose an application"),
+                    Filter = L10n.T(
+                        "Програми|*.exe;*.lnk;*.bat;*.cmd;*.com",
+                        "Programs|*.exe;*.lnk;*.bat;*.cmd;*.com") + $"|{L10n.T("Усі файли", "All files")}|*.*",
                     CheckFileExists = true,
                 };
                 if (dialog.ShowDialog(this) == true)
@@ -90,7 +105,9 @@ public partial class ManagerWindow : Window
 
     private void OnAddScanRoot(object sender, RoutedEventArgs e)
     {
-        var selected = PickFolder("Виберіть теку для сканування проєктів і скриптів");
+        var selected = PickFolder(L10n.T(
+            "Виберіть теку для сканування проєктів і скриптів",
+            "Choose a folder to scan for projects and scripts"));
         if (selected is not null)
         {
             _viewModel.Settings.AddScanRoot(selected);
@@ -105,7 +122,7 @@ public partial class ManagerWindow : Window
             return;
         }
 
-        var selected = PickFolder("Виберіть теку для сканування");
+        var selected = PickFolder(L10n.T("Виберіть теку для сканування", "Choose a folder to scan"));
         if (selected is not null)
         {
             root.Path = selected;
@@ -142,7 +159,10 @@ public partial class ManagerWindow : Window
     private void OnResetHotkey(object sender, RoutedEventArgs e)
     {
         _viewModel.Settings.Hotkey = HotkeyGesture.DefaultText;
-        HotkeyCaptureHint.Text = $"Відновлено типову комбінацію {HotkeyGesture.DefaultText}. Збережіть налаштування.";
+        HotkeyCaptureHint.Text = L10n.F(
+            "Відновлено типову комбінацію {0}. Збережіть налаштування.",
+            "Restored the default combination {0}. Save settings.",
+            HotkeyGesture.DefaultText);
         _viewModel.ClearMessages();
         HotkeyBox.Focus();
     }
@@ -166,12 +186,15 @@ public partial class ManagerWindow : Window
         var modifiers = ToHotkeyModifiers(Keyboard.Modifiers);
         if (!HotkeyGesture.TryFromVirtualKey(modifiers, virtualKey, out var gesture, out var error))
         {
-            HotkeyCaptureHint.Text = error ?? "Цю комбінацію не можна використати.";
+            HotkeyCaptureHint.Text = error ?? L10n.T("Цю комбінацію не можна використати.", "This combination cannot be used.");
             return;
         }
 
         _viewModel.Settings.Hotkey = gesture!.Format();
-        HotkeyCaptureHint.Text = $"Захоплено: {gesture.Format()}. Натисніть «Зберегти налаштування», щоб застосувати.";
+        HotkeyCaptureHint.Text = L10n.F(
+            "Захоплено: {0}. Натисніть «Зберегти налаштування», щоб застосувати.",
+            "Captured: {0}. Press “Save settings” to apply.",
+            gesture.Format());
         _viewModel.ClearMessages();
     }
 

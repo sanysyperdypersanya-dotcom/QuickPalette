@@ -1,4 +1,5 @@
 using QuickPalette.Core.Catalog;
+using QuickPalette.Core.Localization;
 
 namespace QuickPalette.App.ViewModels;
 
@@ -10,12 +11,12 @@ public sealed class ScanRootViewModel : ObservableObject
     private ProjectOpenerKind _openerKind = ProjectOpenerKind.Explorer;
     private string _customTemplate = string.Empty;
 
-    public IReadOnlyList<OptionItem<ProjectOpenerKind>> OpenerOptions { get; } =
+    public IReadOnlyList<OptionItem<ProjectOpenerKind>> OpenerOptions =>
     [
-        new(ProjectOpenerKind.Explorer, "Провідник"),
+        new(ProjectOpenerKind.Explorer, L10n.T("Провідник", "File Explorer")),
         new(ProjectOpenerKind.VsCode, "VS Code"),
         new(ProjectOpenerKind.WindowsTerminal, "Windows Terminal"),
-        new(ProjectOpenerKind.Custom, "Власна команда"),
+        new(ProjectOpenerKind.Custom, L10n.T("Власна команда", "Custom command")),
     ];
 
     public string Path
@@ -49,4 +50,6 @@ public sealed class ScanRootViewModel : ObservableObject
     }
 
     public bool IsCustomOpener => _openerKind == ProjectOpenerKind.Custom;
+
+    public void RefreshLocalization() => OnPropertyChanged(nameof(OpenerOptions));
 }
