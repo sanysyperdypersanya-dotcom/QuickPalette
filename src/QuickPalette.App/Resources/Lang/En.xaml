@@ -57,7 +57,7 @@
     <sys:String x:Key="UiAppearanceSection">Appearance</sys:String>
     <sys:String x:Key="UiStyle">Style</sys:String>
     <sys:String x:Key="UiColor">Color</sys:String>
-    <sys:String x:Key="UiAppearanceHint">Style and color are chosen separately. Apple is a glass capsule with rounded icon tiles, like the macOS Dock; Standard keeps the classic look. The Transparent color gives dark translucent glass and pairs best with Apple. Other colors and the system theme work with both styles.</sys:String>
+    <sys:String x:Key="UiAppearanceHint">Style and color are chosen separately. Glass is a glass capsule with rounded icon tiles, like the macOS Dock; Standard keeps the classic look. The Transparent color gives dark translucent glass and pairs best with the Glass style. Other colors and the system theme work with both styles.</sys:String>
     <sys:String x:Key="UiWebSearchSection">Web search</sys:String>
     <sys:String x:Key="UiEnableWebSearch">Enable web search (off by default)</sys:String>
     <sys:String x:Key="UiWebSearchHint">When disabled, there is no web row and no URL is constructed. When enabled, a query opens only in the default browser after you explicitly choose the web row; there is no built-in HTTP client.</sys:String>

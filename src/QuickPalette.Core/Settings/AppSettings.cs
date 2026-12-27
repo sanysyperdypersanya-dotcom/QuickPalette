@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using QuickPalette.Core.Catalog;
 using QuickPalette.Core.Localization;
 
@@ -15,10 +16,11 @@ public enum ThemeMode
     Transparent,
 }
 
+[JsonConverter(typeof(VisualStyleJsonConverter))]
 public enum VisualStyle
 {
     Standard,
-    Apple,
+    Glass,
 }
 
 public sealed class AppSettings
@@ -31,7 +33,7 @@ public sealed class AppSettings
 
     public ThemeMode Theme { get; set; } = ThemeMode.Transparent;
 
-    public VisualStyle Style { get; set; } = VisualStyle.Apple;
+    public VisualStyle Style { get; set; } = VisualStyle.Glass;
 
     public AppLanguage Language { get; set; } = AppLanguage.Ukrainian;
 

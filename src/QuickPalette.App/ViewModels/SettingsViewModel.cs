@@ -58,7 +58,7 @@ public sealed class SettingsViewModel : ObservableObject
     public IReadOnlyList<OptionItem<VisualStyle>> StyleOptions =>
     [
         new(VisualStyle.Standard, L10n.T("Стандартний", "Standard")),
-        new(VisualStyle.Apple, "Apple"),
+        new(VisualStyle.Glass, "Glass"),
     ];
 
     public IReadOnlyList<OptionItem<string>> WebProviderOptions =>

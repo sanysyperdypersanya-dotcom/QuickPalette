@@ -5,7 +5,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D6?logo=windows11&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-221%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-222%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 QuickPalette lives in the system tray and stays out of your way. A global hotkey (`Ctrl+Alt+Space` by default) opens a centered, borderless palette. Everything is local: web search is opt-in, off by default, and opens only in your default browser — there is no built-in HTTP client.
@@ -26,7 +26,7 @@ QuickPalette lives in the system tray and stays out of your way. A global hotkey
 - **Single-click launch** — press `Enter` or click a result to open it; the palette hides on success and stays open with a readable error if a launch fails.
 - **Project openers** — File Explorer by default, or VS Code, Windows Terminal, or your own command template containing `{path}`.
 - **Scripts** — `.ps1`, `.cmd`/`.bat`, `.py`, `.js`, with optional hidden console mode.
-- **Colors & styles, chosen separately** — 8 colors (System, Light, Dark, Aqua, Sunset, Forest, Rose, **Transparent**) and 2 styles (**Standard**, **Apple**). Apple turns the palette into a translucent glass capsule with rounded icon tiles and a search pill, inspired by the macOS Dock; pairing Apple with Transparent gives the dark glass look.
+- **Colors & styles, chosen separately** — 8 colors (System, Light, Dark, Aqua, Sunset, Forest, Rose, **Transparent**) and 2 styles (**Standard**, **Glass**). Glass turns the palette into a translucent glass capsule with rounded icon tiles and a search pill, inspired by the macOS Dock; pairing Glass with Transparent gives the dark glass look.
 - **English & Ukrainian UI** — switch interface language in Settings → General → Interface language; the palette, management window, tray menu and messages update immediately.
 - **Background discovery** — cache-first catalog refresh; scanners keep their previous items if a scan fails, and your edits/disabled flags survive rescans.
 - **Autostart** — optional per-user registration via `HKCU\...\Run` with `--background`.
@@ -98,7 +98,7 @@ Open it with `Ctrl+,`, the palette gear button, or the tray menu.
 
 ### Colors and styles
 
-**Color** and **Style** are separate settings in **Settings → General → Appearance**, so any color works with either style. Both are saved in `settings.json` (`theme` and `style`). New installs default to **Apple** style with the **Transparent** color.
+**Color** and **Style** are separate settings in **Settings → General → Appearance**, so any color works with either style. Both are saved in `settings.json` (`theme` and `style`). New installs default to the **Glass** style with the **Transparent** color; legacy `"style": "Apple"` values are migrated to `"Glass"` automatically.
 
 Colors:
 
@@ -110,14 +110,14 @@ Colors:
 | **Sunset** | Violet-rose gradient with warm coral accents |
 | **Forest** | Deep green gradient with emerald accents |
 | **Rose** | Burgundy gradient with pink accents |
-| **Transparent** | Dark translucent glass with bright hairline border and Apple-blue accent |
+| **Transparent** | Dark translucent glass with bright hairline border and vivid blue accent |
 
 Styles:
 
 | Style | Look |
 |---|---|
 | **Standard** | Classic compact command palette |
-| **Apple** | macOS Dock-inspired glass capsule: large rounded corners, glossy overlay, pill-shaped search field, rounded translucent icon tiles, rounded selected rows and inset border |
+| **Glass** | macOS Dock-inspired glass capsule: large rounded corners, glossy overlay, pill-shaped search field, rounded translucent icon tiles, rounded selected rows and inset border |
 
 The selected color and style restyle the palette and the management window immediately.
 
@@ -172,7 +172,7 @@ src/
   QuickPalette.Core/     models, stores, search, launchers, scanners, validation, autostart
   QuickPalette.App/      WPF windows, tray, hotkey, themes, ViewModels, icon
 tests/
-  QuickPalette.Tests/    xUnit test suite (221 tests)
+  QuickPalette.Tests/    xUnit test suite (222 tests)
 tools/
   make-icon.ps1          generates the app icon from the neon glyph design
   publish.ps1            builds dist\QuickPalette.exe (win-x64, self-contained, single file)

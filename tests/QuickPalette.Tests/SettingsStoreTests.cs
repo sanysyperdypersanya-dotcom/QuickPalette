@@ -20,7 +20,7 @@ public class SettingsStoreTests
         Assert.Equal("Ctrl+Alt+Space", result.Settings.Hotkey);
         Assert.Equal(ThemeMode.Transparent, result.Settings.Theme);
         Assert.Equal(AppLanguage.Ukrainian, result.Settings.Language);
-        Assert.Equal(VisualStyle.Apple, result.Settings.Style);
+        Assert.Equal(VisualStyle.Glass, result.Settings.Style);
         Assert.True(result.Settings.ScanStartMenu);
         Assert.Empty(result.Settings.ScanRoots);
         Assert.False(result.Settings.WebSearch.Enabled);
@@ -36,7 +36,7 @@ public class SettingsStoreTests
         {
             Hotkey = "Ctrl+Shift+Space",
             Theme = ThemeMode.Transparent,
-            Style = VisualStyle.Apple,
+            Style = VisualStyle.Glass,
             Language = AppLanguage.English,
             ScanStartMenu = false,
             ScanRoots =
@@ -61,7 +61,7 @@ public class SettingsStoreTests
 
         Assert.Equal("Ctrl+Shift+Space", loaded.Hotkey);
         Assert.Equal(ThemeMode.Transparent, loaded.Theme);
-        Assert.Equal(VisualStyle.Apple, loaded.Style);
+        Assert.Equal(VisualStyle.Glass, loaded.Style);
         Assert.Equal(AppLanguage.English, loaded.Language);
         Assert.False(loaded.ScanStartMenu);
         var root = Assert.Single(loaded.ScanRoots);
@@ -72,6 +72,24 @@ public class SettingsStoreTests
         Assert.True(loaded.WebSearch.Enabled);
         Assert.Equal("Custom", loaded.WebSearch.Provider);
         Assert.Equal("https://example.com/search?q={query}", loaded.WebSearch.CustomTemplate);
+    }
+
+    [Fact]
+    public void Load_LegacyAppleStyle_MigratesToGlass_AndSaveWritesGlass()
+    {
+        using var dir = new TempDirectory();
+        var store = new SettingsStore(dir.Path);
+        File.WriteAllText(store.FilePath, """{"version":1,"style":"Apple"}""");
+
+        var result = store.Load();
+
+        Assert.Null(result.Warning);
+        Assert.Equal(VisualStyle.Glass, result.Settings.Style);
+
+        store.Save(result.Settings);
+        var json = File.ReadAllText(store.FilePath);
+        Assert.Contains("\"Glass\"", json);
+        Assert.DoesNotContain("\"Apple\"", json);
     }
 
     [Fact]

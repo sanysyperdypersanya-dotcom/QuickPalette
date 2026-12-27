@@ -436,7 +436,7 @@ public class ManagementTests
         Assert.Equal("Resources/Themes/Rose.xaml", ThemeService.GetDictionaryPath(ThemeMode.Rose, () => true));
         Assert.Equal("Resources/Themes/Transparent.xaml", ThemeService.GetDictionaryPath(ThemeMode.Transparent, () => true));
         Assert.Equal("Resources/Styles/Standard.xaml", ThemeService.GetStyleDictionaryPath(VisualStyle.Standard));
-        Assert.Equal("Resources/Styles/Apple.xaml", ThemeService.GetStyleDictionaryPath(VisualStyle.Apple));
+        Assert.Equal("Resources/Styles/Glass.xaml", ThemeService.GetStyleDictionaryPath(VisualStyle.Glass));
 
         var settingsVm = new SettingsViewModel(new AppSettings());
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Aqua);
@@ -444,12 +444,12 @@ public class ManagementTests
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Forest);
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Rose);
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Transparent);
-        Assert.Contains(settingsVm.StyleOptions, option => option.Value == VisualStyle.Apple);
+        Assert.Contains(settingsVm.StyleOptions, option => option.Value == VisualStyle.Glass);
 
         settingsVm.Theme = ThemeMode.Transparent;
-        settingsVm.Style = VisualStyle.Apple;
+        settingsVm.Style = VisualStyle.Glass;
         Assert.True(settingsVm.TryCreateSettings(out var built, out var error), error);
         Assert.Equal(ThemeMode.Transparent, built.Theme);
-        Assert.Equal(VisualStyle.Apple, built.Style);
+        Assert.Equal(VisualStyle.Glass, built.Style);
     }
 }

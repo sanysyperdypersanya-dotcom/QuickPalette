@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using QuickPalette.Core.Settings;
 
 namespace QuickPalette.Core.Storage;
 
@@ -12,7 +13,7 @@ internal static class AtomicJsonFile
         WriteIndented = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
-        Converters = { new JsonStringEnumConverter() },
+        Converters = { new VisualStyleJsonConverter(), new JsonStringEnumConverter() },
     };
 
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);

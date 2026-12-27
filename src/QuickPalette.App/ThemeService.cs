@@ -16,7 +16,7 @@ public sealed class ThemeService
     public const string RoseDictionary = "Resources/Themes/Rose.xaml";
     public const string TransparentDictionary = "Resources/Themes/Transparent.xaml";
     public const string StandardStyleDictionary = "Resources/Styles/Standard.xaml";
-    public const string AppleStyleDictionary = "Resources/Styles/Apple.xaml";
+    public const string GlassStyleDictionary = "Resources/Styles/Glass.xaml";
 
     private readonly System.Windows.Application _application;
     private System.Windows.ResourceDictionary? _currentTheme;
@@ -68,7 +68,7 @@ public sealed class ThemeService
     }
 
     public static string GetStyleDictionaryPath(VisualStyle style) =>
-        style == VisualStyle.Apple ? AppleStyleDictionary : StandardStyleDictionary;
+        style == VisualStyle.Glass ? GlassStyleDictionary : StandardStyleDictionary;
 
     /// <summary>Maps a theme mode to its resource dictionary; System picks Light or Dark from Windows.</summary>
     public static string GetDictionaryPath(AppThemeMode mode, Func<bool> systemIsLight)
