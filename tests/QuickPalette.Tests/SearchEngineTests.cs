@@ -243,6 +243,104 @@ public class SearchEngineTests
     }
 
     [Fact]
+    public void Search_LatinTypedOnUkrainianLayout_FindsCyrillicItem()
+    {
+        var items = new[] { Item("explorer", "Провідник") };
+
+        var result = Assert.Single(Engine.Search(items, "ghjdslybr", new UsageData(), 9, Now));
+
+        Assert.Equal("explorer", result.Item.Id);
+        Assert.Equal(SearchTier.Exact, result.Tier);
+    }
+
+    [Fact]
+    public void Search_CyrillicTypedOnLatinLayout_FindsLatinItem()
+    {
+        var items = new[] { Item("code", "Code") };
+
+        var result = Assert.Single(Engine.Search(items, "сщву", new UsageData(), 9, Now));
+
+        Assert.Equal("code", result.Item.Id);
+        Assert.Equal(SearchTier.Exact, result.Tier);
+    }
+
+    [Fact]
+    public void Search_LayoutFallback_DoesNotOverrideStrongDirectMatch()
+    {
+        var items = new[]
+        {
+            Item("direct", "Code"),
+            Item("layout", "Сщву"),
+        };
+
+        var results = Engine.Search(items, "code", new UsageData(), 9, Now);
+
+        Assert.Equal("direct", results[0].Item.Id);
+        Assert.Equal(SearchTier.Exact, results[0].Tier);
+    }
+
+    [Theory]
+    [InlineData("providnyk", "explorer")]
+    [InlineData("proekt", "project")]
+    [InlineData("zakhid", "west")]
+    public void Search_Transliteration_FindsCyrillicItem(string query, string expectedId)
+    {
+        var items = new[]
+        {
+            Item("explorer", "Провідник"),
+            Item("project", "Проєкт"),
+            Item("west", "Захід"),
+        };
+
+        var result = Assert.Single(Engine.Search(items, query, new UsageData(), 9, Now));
+
+        Assert.Equal(expectedId, result.Item.Id);
+        Assert.Equal(SearchTier.Exact, result.Tier);
+    }
+
+    [Fact]
+    public void Search_Typo_FindsCyrillicItem_WhenNoOtherMatch()
+    {
+        var items = new[] { Item("explorer", "Провідник") };
+
+        var result = Assert.Single(Engine.Search(items, "провітник", new UsageData(), 9, Now));
+
+        Assert.Equal("explorer", result.Item.Id);
+        Assert.Equal(SearchTier.Typo, result.Tier);
+    }
+
+    [Fact]
+    public void Search_Typo_FindsLatinItem_WhenNoOtherMatch()
+    {
+        var items = new[] { Item("code", "Code") };
+
+        var result = Assert.Single(Engine.Search(items, "cpde", new UsageData(), 9, Now));
+
+        Assert.Equal("code", result.Item.Id);
+        Assert.Equal(SearchTier.Typo, result.Tier);
+    }
+
+    [Fact]
+    public void Search_File_MatchesParentFolderName()
+    {
+        var items = new[]
+        {
+            new CatalogItem
+            {
+                Id = "report",
+                Kind = ItemKind.File,
+                Name = "Звіт Q4.docx",
+                Target = @"C:\Users\Me\Documents\Робота\Звіт Q4.docx",
+            },
+        };
+
+        var result = Assert.Single(Engine.Search(items, "робота", new UsageData(), 9, Now));
+
+        Assert.Equal("report", result.Item.Id);
+        Assert.Equal(SearchTier.Exact, result.Tier);
+    }
+
+    [Fact]
     public void Search_FiveThousandItems_IsFastAfterWarmup()
     {
         var items = Enumerable.Range(0, 5000)

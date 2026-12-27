@@ -5,7 +5,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D6?logo=windows11&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-210%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-219%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 QuickPalette lives in the system tray and stays out of your way. A global hotkey (`Ctrl+Alt+Space` by default) opens a centered, borderless palette. Everything is local: web search is opt-in, off by default, and opens only in your default browser — there is no built-in HTTP client.
@@ -21,7 +21,7 @@ QuickPalette lives in the system tray and stays out of your way. A global hotkey
 
 ## Highlights
 
-- **Instant local search** — exact match → prefix → word initials → substring → subsequence. Usage and recency only break ties within the same tier.
+- **Forgiving local search** — exact match → prefix → word initials → substring → subsequence → typo. Automatically retries in the other keyboard layout (Latin ↔ Ukrainian), understands common Latin transliterations (e.g. `providnyk`, `proekt`, `zakhid`), and finds files by their parent folder name. Usage and recency only break ties within the same tier.
 - **Finds everything you launch** — apps and Microsoft Store apps, projects, folders, scripts, and common images/documents.
 - **Single-click launch** — press `Enter` or click a result to open it; the palette hides on success and stays open with a readable error if a launch fails.
 - **Project openers** — File Explorer by default, or VS Code, Windows Terminal, or your own command template containing `{path}`.
@@ -67,7 +67,14 @@ Run it, and QuickPalette appears in the system tray:
 | Close palette | `Esc` or click outside the window |
 | Open settings | `Ctrl+,` or the gear button (⚙) in the bottom-right corner of the palette |
 
-An empty query shows your most-used and recent items. Up to **9 local results** are displayed. Matching is case-insensitive and Cyrillic-aware; names, aliases, and keywords are searched, and file extensions are indexed as keywords (try `docx` or `pdf`).
+An empty query shows your most-used and recent items. Up to **9 local results** are displayed. Matching is case-insensitive and Cyrillic-aware; names, aliases, keywords and a file's parent folder are searched, and file extensions are indexed as keywords (try `docx` or `pdf`).
+
+Search is forgiving:
+
+- **Wrong keyboard layout** — type `ghjdslybr` on the Latin layout and QuickPalette finds «Провідник»; type `сщву` on the Ukrainian layout and it finds “Code”. The fallback only kicks in when it improves on a weak or missing direct match.
+- **Latin transliteration** — `providnyk`, `proekt`, `zakhid` find «Провідник», «Проєкт», «Захід» (both simple and digraph spellings are tried).
+- **Typos** — small mistakes (1 edit for 4–7 letters, 2 edits for 8+) match as the lowest-priority tier, after all normal matches.
+- **Parent folder** — a file is found by the folder that contains it, e.g. searching `робота` finds `...\Робота\Звіт Q4.docx`.
 
 ## Files and File Explorer
 
@@ -145,7 +152,7 @@ src/
   QuickPalette.Core/     models, stores, search, launchers, scanners, validation, autostart
   QuickPalette.App/      WPF windows, tray, hotkey, themes, ViewModels, icon
 tests/
-  QuickPalette.Tests/    xUnit test suite (210 tests)
+  QuickPalette.Tests/    xUnit test suite (219 tests)
 tools/
   make-icon.ps1          generates the app icon from the neon glyph design
   publish.ps1            builds dist\QuickPalette.exe (win-x64, self-contained, single file)

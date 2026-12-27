@@ -90,7 +90,7 @@
                                  FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24"
                                  VerticalContentAlignment="Center" Padding="0"
                                  Text="{Binding Query, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="Введіть 2–3 літери…" IsHitTestVisible="False"
+                        <TextBlock Text="Введіть назву: провідник, calc, docx…" IsHitTestVisible="False"
                                    FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24"
                                    Foreground="{DynamicResource PaletteMutedBrush}" VerticalAlignment="Center">
                             <TextBlock.Style>
