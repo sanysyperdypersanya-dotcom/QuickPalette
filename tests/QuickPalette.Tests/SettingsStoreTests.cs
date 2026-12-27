@@ -18,8 +18,9 @@ public class SettingsStoreTests
 
         Assert.Null(result.Warning);
         Assert.Equal("Ctrl+Alt+Space", result.Settings.Hotkey);
-        Assert.Equal(ThemeMode.System, result.Settings.Theme);
+        Assert.Equal(ThemeMode.Transparent, result.Settings.Theme);
         Assert.Equal(AppLanguage.Ukrainian, result.Settings.Language);
+        Assert.Equal(VisualStyle.Apple, result.Settings.Style);
         Assert.True(result.Settings.ScanStartMenu);
         Assert.Empty(result.Settings.ScanRoots);
         Assert.False(result.Settings.WebSearch.Enabled);
@@ -34,7 +35,8 @@ public class SettingsStoreTests
         var settings = new AppSettings
         {
             Hotkey = "Ctrl+Shift+Space",
-            Theme = ThemeMode.Dark,
+            Theme = ThemeMode.Transparent,
+            Style = VisualStyle.Apple,
             Language = AppLanguage.English,
             ScanStartMenu = false,
             ScanRoots =
@@ -58,7 +60,8 @@ public class SettingsStoreTests
         var loaded = store.Load().Settings;
 
         Assert.Equal("Ctrl+Shift+Space", loaded.Hotkey);
-        Assert.Equal(ThemeMode.Dark, loaded.Theme);
+        Assert.Equal(ThemeMode.Transparent, loaded.Theme);
+        Assert.Equal(VisualStyle.Apple, loaded.Style);
         Assert.Equal(AppLanguage.English, loaded.Language);
         Assert.False(loaded.ScanStartMenu);
         var root = Assert.Single(loaded.ScanRoots);

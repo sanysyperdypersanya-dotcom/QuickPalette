@@ -35,7 +35,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Margin="4,1"
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource ComboItemCornerRadius}" Margin="4,1"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
@@ -73,7 +73,7 @@
                                     <ControlTemplate TargetType="ToggleButton">
                                         <Border x:Name="Bd" Background="{DynamicResource InputBackgroundBrush}"
                                                 BorderBrush="{DynamicResource AppBorderBrush}"
-                                                BorderThickness="1" CornerRadius="5">
+                                                BorderThickness="1" CornerRadius="{DynamicResource ComboCornerRadius}">
                                             <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
                                                        Margin="0,0,10,0" FontFamily="Segoe MDL2 Assets"
                                                        FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
@@ -101,7 +101,7 @@
                                         MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                         Background="{DynamicResource PanelBackgroundBrush}"
                                         BorderBrush="{DynamicResource AppBorderBrush}"
-                                        BorderThickness="1" CornerRadius="6" Margin="0,3,0,0"
+                                        BorderThickness="1" CornerRadius="{DynamicResource ComboPopupCornerRadius}" Margin="0,3,0,0"
                                         SnapsToDevicePixels="True">
                                     <ScrollViewer Margin="0,4" SnapsToDevicePixels="True">
                                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
@@ -125,7 +125,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" Background="Transparent">
-                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="4"
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="{DynamicResource CheckBoxCornerRadius}"
                                     Background="{DynamicResource InputBackgroundBrush}"
                                     BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1.5"
                                     VerticalAlignment="Center">
@@ -245,7 +245,7 @@
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                CornerRadius="{DynamicResource ButtonCornerRadius}" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                               RecognizesAccessKey="True" />
                         </Border>
@@ -301,7 +301,7 @@
             <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="CornerRadius" Value="{DynamicResource CardCornerRadius}" />
             <Setter Property="Padding" Value="14" />
         </Style>
 
@@ -311,7 +311,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="7,7,0,0"
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource TabCornerRadius}"
                                 Padding="16,9" Margin="0,0,4,0">
                             <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -342,7 +342,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6"
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource ListItemCornerRadius}"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter />
                         </Border>
@@ -499,7 +499,7 @@
                                     <TextBlock Text="{DynamicResource UiFieldKeywords}" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding KeywordsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                                    <Border Background="{DynamicResource ErrorBackgroundBrush}" CornerRadius="6"
+                                    <Border Background="{DynamicResource ErrorBackgroundBrush}" CornerRadius="{DynamicResource MessageCornerRadius}"
                                             Padding="10,7" Margin="0,12,0,0"
                                             Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorTextBrush}"
@@ -542,7 +542,7 @@
                                         <DataTemplate>
                                             <Border Background="{DynamicResource CardBackgroundBrush}"
                                                     BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1"
-                                                    CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                                                    CornerRadius="{DynamicResource ListItemCornerRadius}" Padding="12" Margin="0,0,0,8">
                                                 <StackPanel>
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
@@ -596,7 +596,7 @@
                         <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource UiLanguageSection}" Style="{StaticResource SectionTitle}" />
-                                <ComboBox Width="310" HorizontalAlignment="Left"
+                                <ComboBox x:Name="LanguageBox" Width="310" HorizontalAlignment="Left"
                                           ItemsSource="{Binding Settings.LanguageOptions}"
                                           DisplayMemberPath="Label" SelectedValuePath="Value"
                                           SelectedValue="{Binding Settings.Language, Mode=TwoWay}" />
@@ -646,12 +646,22 @@
                                 <TextBlock Text="{DynamicResource UiAppearanceSection}" Style="{StaticResource SectionTitle}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="310" />
+                                        <ColumnDefinition Width="300" />
+                                        <ColumnDefinition Width="18" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <ComboBox Grid.Column="0" ItemsSource="{Binding Settings.ThemeOptions}"
-                                              DisplayMemberPath="Label" SelectedValuePath="Value"
-                                              SelectedValue="{Binding Settings.Theme, Mode=TwoWay}" />
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource UiStyle}" Style="{StaticResource FieldLabel}" Margin="0,0,0,3" />
+                                        <ComboBox x:Name="StyleBox" ItemsSource="{Binding Settings.StyleOptions}"
+                                                  DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding Settings.Style, Mode=TwoWay}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{DynamicResource UiColor}" Style="{StaticResource FieldLabel}" Margin="0,0,0,3" />
+                                        <ComboBox x:Name="ColorBox" ItemsSource="{Binding Settings.ThemeOptions}"
+                                                  DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding Settings.Theme, Mode=TwoWay}" />
+                                    </StackPanel>
                                 </Grid>
                                 <TextBlock Text="{DynamicResource UiAppearanceHint}" Style="{StaticResource HintText}" />
                             </StackPanel>
@@ -711,13 +721,13 @@
         </TabControl>
 
         <Grid Grid.Row="2" Margin="2,10,2,0">
-            <Border Background="{DynamicResource ErrorBackgroundBrush}" CornerRadius="7" Padding="12,8"
+            <Border Background="{DynamicResource ErrorBackgroundBrush}" CornerRadius="{DynamicResource MessageCornerRadius}" Padding="12,8"
                     Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorTextBrush}"
                            TextWrapping="Wrap" FontSize="12.5" />
             </Border>
             <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource AppBorderBrush}"
-                    BorderThickness="1" CornerRadius="7" Padding="12,8"
+                    BorderThickness="1" CornerRadius="{DynamicResource MessageCornerRadius}" Padding="12,8"
                     Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}">
                 <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource SuccessTextBrush}"
                            TextWrapping="Wrap" FontSize="12.5" />

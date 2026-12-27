@@ -26,7 +26,7 @@ QuickPalette lives in the system tray and stays out of your way. A global hotkey
 - **Single-click launch** — press `Enter` or click a result to open it; the palette hides on success and stays open with a readable error if a launch fails.
 - **Project openers** — File Explorer by default, or VS Code, Windows Terminal, or your own command template containing `{path}`.
 - **Scripts** — `.ps1`, `.cmd`/`.bat`, `.py`, `.js`, with optional hidden console mode.
-- **Seven themes** — System, Light, Dark, plus gradient color themes **Aqua** (blue-cyan), **Sunset**, **Forest**, and **Rose**.
+- **Colors & styles, chosen separately** — 8 colors (System, Light, Dark, Aqua, Sunset, Forest, Rose, **Transparent**) and 2 styles (**Standard**, **Apple**). Apple turns the palette into a translucent glass capsule with rounded icon tiles and a search pill, inspired by the macOS Dock; pairing Apple with Transparent gives the dark glass look.
 - **English & Ukrainian UI** — switch interface language in Settings → General → Interface language; the palette, management window, tray menu and messages update immediately.
 - **Background discovery** — cache-first catalog refresh; scanners keep their previous items if a scan fails, and your edits/disabled flags survive rescans.
 - **Autostart** — optional per-user registration via `HKCU\...\Run` with `--background`.
@@ -94,20 +94,32 @@ Open it with `Ctrl+,`, the palette gear button, or the tray menu.
 
 - **Catalog** — add, edit, delete, enable/disable items. Types: app (`.exe`, `.lnk`, AppUserModelID, `shell:` target), project (folder + opener), folder, script, file. Fields include name, target, arguments, working directory, aliases, keywords, and per-project opener. Editing a scanner-discovered item converts it to a manual item while keeping its ID; failed saves roll back in-memory edits.
 - **Sources** — toggle Start Menu / Microsoft Store scanning; add scan folders with depth 0–6 and a project opener; “Save and rescan”.
-- **General** — interface language (Українська / English), hotkey capture (Ctrl/Alt/Shift/Win + key), autostart toggle, theme picker, opt-in web search (Google, Bing, DuckDuckGo, or a custom `https` template containing `{query}`), and buttons to open data/log folders.
+- **General** — interface language (Українська / English), hotkey capture (Ctrl/Alt/Shift/Win + key), autostart toggle, independent **Style** and **Color** pickers, opt-in web search (Google, Bing, DuckDuckGo, or a custom `https` template containing `{query}`), and buttons to open data/log folders.
 
-### Themes
+### Colors and styles
 
-System (follows Windows light/dark), Light, Dark, and four gradient themes:
+**Color** and **Style** are separate settings in **Settings → General → Appearance**, so any color works with either style. Both are saved in `settings.json` (`theme` and `style`). New installs default to **Apple** style with the **Transparent** color.
 
-| Theme | Look |
+Colors:
+
+| Color | Look |
 |---|---|
+| **System** | Follows Windows light/dark |
+| **Light / Dark** | Clean light or dark surfaces |
 | **Aqua** | Blue-cyan gradient with cyan accents |
 | **Sunset** | Violet-rose gradient with warm coral accents |
 | **Forest** | Deep green gradient with emerald accents |
 | **Rose** | Burgundy gradient with pink accents |
+| **Transparent** | Dark translucent glass with bright hairline border and Apple-blue accent |
 
-The selected theme restyles the palette and the management window immediately and is saved in `settings.json`.
+Styles:
+
+| Style | Look |
+|---|---|
+| **Standard** | Classic compact command palette |
+| **Apple** | macOS Dock-inspired glass capsule: large rounded corners, glossy overlay, pill-shaped search field, rounded translucent icon tiles, rounded selected rows and inset border |
+
+The selected color and style restyle the palette and the management window immediately.
 
 ### Languages
 

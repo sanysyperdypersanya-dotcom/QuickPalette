@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF1C1C1F" Offset="0" />
+        <GradientStop Color="#FF0E0E11" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FF1F1F22" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FF28282C" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF303034" />
+    <SolidColorBrush x:Key="AppBorderBrush" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFD1D1D6" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#FF98989F" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF0A84FF" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF0077ED" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#FF3A3A3C" />
+    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FF3A1D1F" />
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#FFFFB4AB" />
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="#FF30D158" />
+    <SolidColorBrush x:Key="FooterBackgroundBrush" Color="#FF17171A" />
+    <LinearGradientBrush x:Key="PaletteBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#C71F1F23" Offset="0" />
+        <GradientStop Color="#B8151518" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PaletteBorderBrush" Color="#66FFFFFF" />
+    <SolidColorBrush x:Key="PaletteTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PaletteMutedBrush" Color="#CCE5E5EA" />
+    <SolidColorBrush x:Key="PaletteSelectionBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="PaletteHoverBrush" Color="#22FFFFFF" />
+    <SolidColorBrush x:Key="PaletteErrorBrush" Color="#CC5A1F24" />
+    <SolidColorBrush x:Key="PaletteFooterBrush" Color="#12FFFFFF" />
+</ResourceDictionary>

@@ -93,11 +93,12 @@ public partial class App : System.Windows.Application
         _theme = new ThemeService(this);
         try
         {
-            _theme.Apply(_settings.Theme);
+            _theme.Apply(_settings.Theme, _settings.Style);
         }
         catch (Exception ex)
         {
-            warnings.Add(L10n.F("Не вдалося застосувати тему: {0}", "Could not apply the theme: {0}", ex.Message));
+            warnings.Add(L10n.F("Не вдалося застосувати стиль або тему: {0}",
+                "Could not apply the style or theme: {0}", ex.Message));
         }
 
         _startup = new StartupRegistration();
@@ -362,13 +363,13 @@ public partial class App : System.Windows.Application
 
         try
         {
-            _theme?.Apply(next.Theme);
+            _theme?.Apply(next.Theme, next.Style);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             return L10n.F(
-                "Налаштування збережено, але тему не застосовано: {0}",
-                "Settings were saved, but the theme could not be applied: {0}",
+                "Налаштування збережено, але стиль або тему не застосовано: {0}",
+                "Settings were saved, but the style or theme could not be applied: {0}",
                 ex.Message);
         }
 

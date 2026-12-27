@@ -424,6 +424,7 @@ public class ManagementTests
         Assert.False(ThemeService.IsLight(ThemeMode.Sunset, () => true));
         Assert.False(ThemeService.IsLight(ThemeMode.Forest, () => true));
         Assert.False(ThemeService.IsLight(ThemeMode.Rose, () => true));
+        Assert.False(ThemeService.IsLight(ThemeMode.Transparent, () => true));
 
         Assert.Equal("Resources/Themes/Light.xaml", ThemeService.GetDictionaryPath(ThemeMode.Light, () => false));
         Assert.Equal("Resources/Themes/Dark.xaml", ThemeService.GetDictionaryPath(ThemeMode.Dark, () => true));
@@ -433,11 +434,22 @@ public class ManagementTests
         Assert.Equal("Resources/Themes/Sunset.xaml", ThemeService.GetDictionaryPath(ThemeMode.Sunset, () => true));
         Assert.Equal("Resources/Themes/Forest.xaml", ThemeService.GetDictionaryPath(ThemeMode.Forest, () => true));
         Assert.Equal("Resources/Themes/Rose.xaml", ThemeService.GetDictionaryPath(ThemeMode.Rose, () => true));
+        Assert.Equal("Resources/Themes/Transparent.xaml", ThemeService.GetDictionaryPath(ThemeMode.Transparent, () => true));
+        Assert.Equal("Resources/Styles/Standard.xaml", ThemeService.GetStyleDictionaryPath(VisualStyle.Standard));
+        Assert.Equal("Resources/Styles/Apple.xaml", ThemeService.GetStyleDictionaryPath(VisualStyle.Apple));
 
         var settingsVm = new SettingsViewModel(new AppSettings());
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Aqua);
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Sunset);
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Forest);
         Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Rose);
+        Assert.Contains(settingsVm.ThemeOptions, option => option.Value == ThemeMode.Transparent);
+        Assert.Contains(settingsVm.StyleOptions, option => option.Value == VisualStyle.Apple);
+
+        settingsVm.Theme = ThemeMode.Transparent;
+        settingsVm.Style = VisualStyle.Apple;
+        Assert.True(settingsVm.TryCreateSettings(out var built, out var error), error);
+        Assert.Equal(ThemeMode.Transparent, built.Theme);
+        Assert.Equal(VisualStyle.Apple, built.Style);
     }
 }

@@ -55,7 +55,9 @@
     <sys:String x:Key="UiLanguageSection">Мова інтерфейсу</sys:String>
     <sys:String x:Key="UiLanguageHint">Мова застосовується одразу після збереження налаштувань. Українська — типова.</sys:String>
     <sys:String x:Key="UiAppearanceSection">Оформлення</sys:String>
-    <sys:String x:Key="UiAppearanceHint">Системна тема враховує світлу або темну тему Windows. Кольорові теми (Аква, Захід сонця, Ліс, Троянда) змінюють фон і акценти палітри та вікна керування. Вибір зберігається.</sys:String>
+    <sys:String x:Key="UiStyle">Стиль</sys:String>
+    <sys:String x:Key="UiColor">Колір</sys:String>
+    <sys:String x:Key="UiAppearanceHint">Стиль і колір вибираються окремо. Apple — скляна капсула з заокругленими плитками значків, як у macOS Dock; Стандартний — звичайний вигляд. Колір «Прозорий» дає темне напівпрозоре скло; для стилю Apple він найближчий до прикладу. Інші кольори та системна тема працюють з обома стилями.</sys:String>
     <sys:String x:Key="UiWebSearchSection">Пошук в інтернеті</sys:String>
     <sys:String x:Key="UiEnableWebSearch">Увімкнути пошук в інтернеті (типово вимкнено)</sys:String>
     <sys:String x:Key="UiWebSearchHint">Коли вимкнено, у палітрі немає жодного інтернет-рядка й жодних URL-запитів. Коли увімкнено, запит відкривається лише у браузері за замовчуванням після явного вибору інтернет-рядка; вбудованого HTTP-клієнта немає.</sys:String>

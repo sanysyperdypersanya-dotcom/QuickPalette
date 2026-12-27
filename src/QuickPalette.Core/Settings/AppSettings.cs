@@ -12,6 +12,13 @@ public enum ThemeMode
     Sunset,
     Forest,
     Rose,
+    Transparent,
+}
+
+public enum VisualStyle
+{
+    Standard,
+    Apple,
 }
 
 public sealed class AppSettings
@@ -22,7 +29,9 @@ public sealed class AppSettings
 
     public string Hotkey { get; set; } = "Ctrl+Alt+Space";
 
-    public ThemeMode Theme { get; set; } = ThemeMode.System;
+    public ThemeMode Theme { get; set; } = ThemeMode.Transparent;
+
+    public VisualStyle Style { get; set; } = VisualStyle.Apple;
 
     public AppLanguage Language { get; set; } = AppLanguage.Ukrainian;
 

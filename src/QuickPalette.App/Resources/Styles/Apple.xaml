@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <Thickness x:Key="PaletteOuterMargin">14</Thickness>
+    <CornerRadius x:Key="PaletteCornerRadius">28</CornerRadius>
+    <CornerRadius x:Key="PaletteFooterCornerRadius">0,0,28,28</CornerRadius>
+    <DropShadowEffect x:Key="PaletteShadowEffect" BlurRadius="42" ShadowDepth="12" Opacity="0.55" Color="Black" />
+
+    <LinearGradientBrush x:Key="PaletteGlassOverlayBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#1CFFFFFF" Offset="0" />
+        <GradientStop Color="#08FFFFFF" Offset="0.28" />
+        <GradientStop Color="#00FFFFFF" Offset="0.55" />
+        <GradientStop Color="#14000000" Offset="1" />
+    </LinearGradientBrush>
+
+    <Thickness x:Key="PaletteSearchMargin">14,8,14,6</Thickness>
+    <Thickness x:Key="PaletteSearchPadding">14,0</Thickness>
+    <CornerRadius x:Key="PaletteSearchCornerRadius">20</CornerRadius>
+    <Thickness x:Key="PaletteSearchBorderThickness">1</Thickness>
+    <SolidColorBrush x:Key="PaletteSearchBackgroundBrush" Color="#1FFFFFFF" />
+    <sys:Double x:Key="PaletteHeaderDividerOpacity">0</sys:Double>
+
+    <sys:Double x:Key="PaletteRowHeight">33</sys:Double>
+    <Thickness x:Key="PaletteRowMargin">12,0</Thickness>
+    <Thickness x:Key="PaletteRowPadding">8,0</Thickness>
+    <CornerRadius x:Key="PaletteRowCornerRadius">12</CornerRadius>
+    <Thickness x:Key="PaletteRowBorderThickness">1</Thickness>
+    <SolidColorBrush x:Key="PaletteRowSelectionBorderBrush" Color="#40FFFFFF" />
+    <sys:Double x:Key="RowIconTileOpacity">1</sys:Double>
+    <CornerRadius x:Key="RowIconTileCornerRadius">8</CornerRadius>
+
+    <CornerRadius x:Key="ComboItemCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="ComboCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="ComboPopupCornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="CheckBoxCornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="ButtonCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="TabCornerRadius">12,12,0,0</CornerRadius>
+    <CornerRadius x:Key="ListItemCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="CardCornerRadius">16</CornerRadius>
+    <CornerRadius x:Key="MessageCornerRadius">12</CornerRadius>
+</ResourceDictionary>

@@ -13,6 +13,7 @@ public sealed class SettingsViewModel : ObservableObject
 {
     private string _hotkey;
     private ThemeMode _theme;
+    private VisualStyle _style;
     private AppLanguage _language;
     private bool _scanStartMenu;
     private bool _webSearchEnabled;
@@ -24,6 +25,7 @@ public sealed class SettingsViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(settings);
         _hotkey = settings.Hotkey;
         _theme = settings.Theme;
+        _style = settings.Style;
         _language = settings.Language;
         _scanStartMenu = settings.ScanStartMenu;
         _webSearchEnabled = settings.WebSearch.Enabled;
@@ -50,6 +52,13 @@ public sealed class SettingsViewModel : ObservableObject
         new(ThemeMode.Sunset, L10n.T("Захід сонця — фіолетово-рожева", "Sunset — violet-rose")),
         new(ThemeMode.Forest, L10n.T("Ліс — смарагдова", "Forest — emerald")),
         new(ThemeMode.Rose, L10n.T("Троянда — рожева", "Rose — pink")),
+        new(ThemeMode.Transparent, L10n.T("Прозорий", "Transparent")),
+    ];
+
+    public IReadOnlyList<OptionItem<VisualStyle>> StyleOptions =>
+    [
+        new(VisualStyle.Standard, L10n.T("Стандартний", "Standard")),
+        new(VisualStyle.Apple, "Apple"),
     ];
 
     public IReadOnlyList<OptionItem<string>> WebProviderOptions =>
@@ -76,6 +85,12 @@ public sealed class SettingsViewModel : ObservableObject
     {
         get => _theme;
         set => SetProperty(ref _theme, value);
+    }
+
+    public VisualStyle Style
+    {
+        get => _style;
+        set => SetProperty(ref _style, value);
     }
 
     public AppLanguage Language
@@ -120,6 +135,7 @@ public sealed class SettingsViewModel : ObservableObject
     public void RefreshLocalization()
     {
         OnPropertyChanged(nameof(ThemeOptions));
+        OnPropertyChanged(nameof(StyleOptions));
         OnPropertyChanged(nameof(WebProviderOptions));
         OnPropertyChanged(nameof(LanguageOptions));
         foreach (var root in ScanRoots)
@@ -227,6 +243,7 @@ public sealed class SettingsViewModel : ObservableObject
             Version = AppSettings.CurrentVersion,
             Hotkey = gesture!.Format(),
             Theme = Theme,
+            Style = Style,
             Language = Language,
             ScanStartMenu = ScanStartMenu,
             ScanRoots = roots,
